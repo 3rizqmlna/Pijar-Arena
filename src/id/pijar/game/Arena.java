@@ -573,7 +573,7 @@ final class Arena extends View {
         background();
         emblem(47,47,26);
         left("PIJAR ARENA",85,41,land?30:26,IVORY,heavy,w-246);
-        left("13.0    /    KARIER   LV "+a.level+"   ›",86,63,11.5f,SKY,bold,w-245);
+        left("13.1    /    KARIER   LV "+a.level+"   ›",86,63,11.5f,SKY,bold,w-245);
         zone("profile",17,17,Math.min(w-163,271),76);
         small("orient",w-131,47);small("silent",w-85,47);small("guide",w-39,47);
         float x=land?w*.219f:c,bw=land?w*.375f:w-48;
@@ -1240,9 +1240,9 @@ final class Arena extends View {
     static final String[] BOOK={"Skill","Item","Class","Alat taktis"};
     static final String[] ITEMS={"Bom","EMP","Tembus","Medis","Regenerasi","Asap","Tameng"};
     static final String[] ITEM_TIP={
-        "Bidik satu lawan. Ledakan setelah 1,45 detik memberi 40 daya dasar. Tameng bisa menahannya.",
-        "Bidik lawan. Ledakan memberi 14 daya dan mengganggu bidikan selama 1,4 detik.",
-        "Bidik lawan. Beri 22 daya yang melewati tameng item. Benteng tetap mengurangi daya.",
+        "Daya 40. Dengan GPS, zona 5 m meledak setelah 5 dtk. Tanpa GPS, 1,45 dtk. Tameng bisa menahannya.",
+        "Daya 14. Ganggu bidikan 1,4 detik. Dengan GPS, zona 5 m meledak setelah 5 dtk. Tanpa GPS, 1,45 dtk.",
+        "Daya 22. Lewati tameng item. Dengan GPS, zona 5 m meledak setelah 5 dtk. Tanpa GPS, 1,45 dtk.",
         "Pulihkan hingga 40 HP seketika. Gunakan setelah HP berkurang.",
         "Pulihkan 10 HP tiap detik hingga 6 detik. Efek berhenti ketika HP habis atau penuh.",
         "Bidik satu lawan. Asap menutupi pandangan selama 4 detik dan menghalangi kuncian baru.",

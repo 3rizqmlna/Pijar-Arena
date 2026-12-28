@@ -1,6 +1,6 @@
 import re,html,base64,struct,subprocess,json
 from pathlib import Path
-s=Path('tmp/Pijar-Arena-13.0-Panduan.html').read_text()
+s=Path('tmp/Pijar-Arena-13.1-Panduan.html').read_text()
 ids=re.findall(' id="([^"]+)"',s)
 assert len(ids)==len(set(ids))
 for target in re.findall('href="#([^"]+)"',s):assert target in ids

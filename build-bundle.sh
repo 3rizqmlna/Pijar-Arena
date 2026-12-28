@@ -20,7 +20,7 @@ cp tmp/pack/classes*.dex "$work/base/dex/"
 cp -r tmp/pack/lib "$work/base/"
 (cd "$work/base";zip -qr ../base.zip .)
 echo '{"compression":{"uncompressedGlob":["assets/*.tflite","assets/*.wav"]}}' >"$work/cfg.json"
-OUT="$PWD/tmp/Pijar-Arena-13.0.aab"
+OUT="$PWD/tmp/Pijar-Arena-13.1.aab"
 java -jar "$BUNDLETOOL" build-bundle --modules="$work/base.zip" --output="$OUT" --config="$work/cfg.json" --overwrite
 java -m jdk.jartool/sun.security.tools.jarsigner.Main -keystore "$KEYDIR/pijar.p12" -storepass:file "$KEYDIR/pin" "$OUT" pijar
 java -m jdk.jartool/sun.security.tools.jarsigner.Main -verify "$OUT"

@@ -1,6 +1,6 @@
-# Pijar Arena 13.0 · Batas bom di kamera
+# Pijar Arena 13.1 · Batas bom di kamera
 
-Gunakan versi yang sama untuk host dan pemain. Mode GPS mengirim peristiwa ZONE dan ZEND. AR memakai sensor Android yang sudah tersedia di aplikasi. Mode tanpa GPS tetap memakai target terkunci.
+Gunakan [APK 13.1](https://github.com/3rizqmlna/Pijar-Arena/releases/latest) untuk admin dan semua pemain. Mode GPS mengirim peristiwa ZONE dan ZEND. AR memakai sensor Android yang sudah tersedia di aplikasi. Mode tanpa GPS tetap memakai target terkunci.
 
 ## Memakai fitur
 

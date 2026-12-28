@@ -22,7 +22,7 @@ if [ ! -e "$KEYDIR/pijar.p12" ]; then
  openssl rand -hex 26 > "$KEYDIR/pin"
  keytool -genkeypair -alias pijar -storetype PKCS12 -keystore "$KEYDIR/pijar.p12" -keyalg RSA -keysize 3072 -validity 9125 -storepass:file "$KEYDIR/pin" -dname 'CN=Pijar Local Game, OU=Pijar'
 fi
-"$BT/apksigner" sign --ks "$KEYDIR/pijar.p12" --ks-pass "file:$KEYDIR/pin" --v4-signing-enabled false --out tmp/Pijar-Arena-13.0.apk tmp/aligned.apk
-"$BT/apksigner" verify --verbose tmp/Pijar-Arena-13.0.apk
-"$BT/aapt" dump badging tmp/Pijar-Arena-13.0.apk
-ls -lh tmp/Pijar-Arena-13.0.apk
+"$BT/apksigner" sign --ks "$KEYDIR/pijar.p12" --ks-pass "file:$KEYDIR/pin" --v4-signing-enabled false --out tmp/Pijar-Arena-13.1.apk tmp/aligned.apk
+"$BT/apksigner" verify --verbose tmp/Pijar-Arena-13.1.apk
+"$BT/aapt" dump badging tmp/Pijar-Arena-13.1.apk
+ls -lh tmp/Pijar-Arena-13.1.apk

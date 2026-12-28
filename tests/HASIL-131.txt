@@ -1,0 +1,24 @@
+PIJAR ARENA 13.1  /  SANSGAME STATION
+id.pijar.game  •  versionCode 21  •  Android minimum API 26  •  target API 36
+
+APK Android
+- Tanda tangan APK v2 dan v3 valid. Sertifikat penandatanganan cocok dengan rilis 13.0.
+- aapt, zipalign -c -P 16 4 dan pemeriksaan arsip lulus. ABI arm64-v8a, armeabi-v7a, x86 dan x86_64.
+- Pemeriksaan classes.dex menemukan Room.Zone, Daylight.Ground dan pesan ZONE / ZEND.
+- SHA-256 berkas resmi GitHub Releases
+c00400c65cb9576bbc3cc22f66addedfdb3670a4d3d84f2a2bc23da35d83c7c7  Pijar-Arena-13.1.apk
+2109fa65ea24c1a49ecece2bdb0fd4b2e85d8ecb1cb830765105328f2d797165  Pijar-Arena-13.1-Panduan.html
+
+Perubahan dari PR #1
+- EffectsTest memeriksa 54 kombinasi bom dan pelempar, perlindungan rekan, asap dan kondisi setelah KO.
+- ZoneTest memeriksa lawan keluar atau masuk area, beberapa sasaran, pelindung, tim, jeda, GPS usang, GPS mati dan pergantian petak.
+- GroundTest memeriksa proyeksi empat orientasi, sudut dan zoom, data kedaluwarsa serta pose tidak valid.
+- Simulasi GPS menghasilkan 132 bingkai. Pemain yang keluar dari zona sebelum ledakan tetap memiliki 100 HP.
+
+Tampilan dan koneksi
+- Simulasi HUD lulus di lima ukuran layar untuk 28 mode, 32 skill, 22 pilihan perlengkapan dan 23 kontrol.
+- Panduan offline lulus pemeriksaan 99 entri, 8 gambar, navigasi, pencarian, filter dan daftar periksa.
+- Uji lokal meliputi admin, lima tamu, wasit opsional dan sinkronisasi status. Pengujian WebSocket dengan Redis lokal serta empat tes Node lulus.
+
+Batas pengujian
+Hasil simulasi tidak mengukur ketepatan batas di lapangan, kompatibilitas setiap HP, atau ping internet. Uji lapangan tetap diperlukan untuk kamera, kompas dan GPS. Gunakan APK 13.1 yang sama pada seluruh HP.

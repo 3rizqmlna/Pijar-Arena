@@ -1314,7 +1314,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     }
     @Override public void codeRead(String ip,String code){
         if(screen==Screen.SCAN&&dialog==null){
-            if(ip.equals("OLD")){say("QR lama. Pakai versi 13.0 di semua HP.");return;}
+            if(ip.equals("OLD")){say("QR lama. Pakai versi 13.1 di semua HP.");return;}
             if(online!=(ip.equals("ONLINE")||ip.startsWith("NEAR/"))){say("Pilih "+(online?"Wi-Fi lokal":"Online")+" di menu utama.");return;}
             join(ip,code);
         }
@@ -1426,7 +1426,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setColor(0xff173e72);c.drawRect(0,0,1120,225,p);
             p.setTypeface(overlay.bold);p.setTextSize(31);p.setColor(Arena.SKY);
-            c.drawText("PIJAR ARENA     /     13.0     •     "+Room.MODES[mode].toUpperCase(Locale.ROOT),60,70,p);
+            c.drawText("PIJAR ARENA     /     13.1     •     "+Room.MODES[mode].toUpperCase(Locale.ROOT),60,70,p);
             p.setTextSize(62);p.setTypeface(overlay.heavy);p.setColor(Arena.WHITE);
             c.drawText(teamTitle(winner)+(winner<0?"":" menang"),57,163,p);
             String[] head={"Pemain","Poin","KO","Akurasi","DMG","Assist","Revive","Langkah"};
@@ -2100,7 +2100,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             case "address":text="Gunakan alamat IP jaringan lokal yang tampil di HP pembuat ruang.";break;
             case "host":text="Ruang belum bisa dibuat. Periksa Wi-Fi dan coba lagi.";break;
             case "full":text="Pertandingan sudah dimulai atau ruang sudah penuh.";break;
-            case "join":text="Pastikan semua HP memakai Pijar Arena versi 13.0 dan Wi-Fi yang sama. Hindari jaringan tamu yang memisahkan perangkat.";break;
+            case "join":text="Pastikan semua HP memakai Pijar Arena versi 13.1 dan Wi-Fi yang sama. Hindari jaringan tamu yang memisahkan perangkat.";break;
             default:text="Koneksi terputus atau pembuat ruang keluar.";
         }
         if(dialog!=null)dialog.dismiss();
