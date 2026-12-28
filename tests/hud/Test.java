@@ -11,6 +11,7 @@ class MainActivity {
     int gunIndex=6,choice=0,orient=0;
     int zoom=1,bag=15,skill=0,grenade=0,healthKit=0;
     int[] healing=new int[6],incomingType=new int[6];
+    long throwAt=-10000,burstAt=-10000; int throwKind,throwTarget=-1;
     long cooldown=0,medAt=-9000,blastAt=-9000,lastUse=-9000;
     boolean skills=true,preparing,blastBlocked,failed;
     long[] stockAt=new long[4],jamEnd=new long[6],smokeEnd=new long[6],armorEnd=new long[6],clearEnd=new long[6],guardEnd=new long[6],fuseEnd=new long[6];
@@ -94,7 +95,7 @@ class MainActivity {
     boolean canStart(){return teamsOk()&&ready==mask;}
     boolean onHuman(){return lock;}
     long leftInFilm=102000;long left(){return leftInFilm;}
-    MainActivity feed=this;boolean live=true,hasLamp=true,failedLamp=false;float frameFov=40,imageRatio=.5625f;
+    int screenAngle=0;MainActivity feed=this;boolean live=true,hasLamp=true,failedLamp=false;float frameFov=40,imageRatio=.5625f;
     int luma=124;Vision.Box target=new Vision.Box(.3f,.29f,.74f,.71f,.8f,2500);
     com.google.zxing.common.BitMatrix qr=Code.generate(address,pin);
 }
@@ -133,8 +134,46 @@ class Assets{InputStream open(String name)throws IOException{return new FileInpu
 class Bitmap{BufferedImage img;}
 class BitmapFactory{static Bitmap decodeStream(InputStream s)throws IOException{Bitmap b=new Bitmap();b.img=ImageIO.read(s);return b;}}
 class Canvas{
+    // Procedural practice field solely for desktop HUD tests, never packaged in the APK.
+    static BufferedImage field;
+    static void landscape(MainActivity a,int frame){
+        a.frameFov=55;a.imageRatio=16f/9;a.screenAngle=90;
+        double t=frame*.05;
+        double pitch=Math.toRadians(18+12*(.5-.5*Math.cos(t*1.05)));
+        double yaw=Math.toRadians(-90+14*Math.sin(t*1.2));
+        double co=Math.cos(yaw),si=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+        float[] rot={(float)(-si*sp),(float)co,(float)(-si*cp),
+                     (float)(-co*sp),(float)-si,(float)(-co*cp),
+                     (float)-cp,0,(float)sp};
+        a.day.ground.sample(rot,0,4,a.tick);
+        int w=View.width,h=View.height;
+        if(field==null)field=new BufferedImage(w,h,BufferedImage.TYPE_INT_RGB);
+        double f=Math.max(h,w/(double)a.imageRatio)*.5/Math.tan(Math.toRadians(a.frameFov*.5));
+        double offset=Math.max(0,Math.min(6,(frame-30)/10.))*Daylight.STEP;
+        int[] rgb=((java.awt.image.DataBufferInt)field.getRaster().getDataBuffer()).getData();
+        for(int y=0;y<h;y++){
+            double v=(y-h*.5)/f,down=sp+v*cp,forward=cp-v*sp;
+            for(int x=0;x<w;x++){
+                double u=(x-w*.5)/f;
+                int shade;
+                if(down<.035){
+                    shade=down<.005?0xffc6e2e8:0xff496556;
+                }else{
+                    double k=1.45/down,e=offset+(forward*si+u*co)*k,n=(forward*co-u*si)*k;
+                    int hash=((int)Math.floor(e*63)*713819)^(73471*(int)Math.floor(n*64));
+                    int grain=((hash^(hash>>>11))&15)-7;
+                    double d=Math.abs(Math.hypot(e+3,n+2)-3.2);
+                    boolean stripe=d<.037||Math.abs(e+3)<.04||Math.abs(n+6)<.05||Math.abs(n-6)<.05;
+                    int b=grain+(((int)Math.floor(e/2.5)&1)*10)+(int)Math.min(33,k*1.65);
+                    shade=stripe?0xffced9c7:0xff000000|((42+b)<<16)|((93+b)<<8)|(59+b);
+                }
+                rgb[y*w+x]=shade;
+            }
+        }
+    }
+
     void drawBitmap(Bitmap b,Object unused,RectF r,Paint p){g.drawImage(b.img,(int)r.x,(int)r.y,(int)r.w,(int)r.h,null);}
-    Graphics2D g;Stack<AffineTransform> stack=new Stack<>();Canvas(BufferedImage img){g=img.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,RenderingHints.VALUE_FRACTIONALMETRICS_ON);drawColor(0xff858a8c);}
+    Graphics2D g;Stack<AffineTransform> stack=new Stack<>();Canvas(BufferedImage img){g=img.createGraphics();g.setRenderingHint(RenderingHints.KEY_ANTIALIASING,RenderingHints.VALUE_ANTIALIAS_ON);g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS,RenderingHints.VALUE_FRACTIONALMETRICS_ON);drawColor(0xff858a8c);if(field!=null)g.drawImage(field,0,0,null);}
     void save(){stack.push(g.getTransform());}void restore(){g.setTransform(stack.pop());}void scale(float x,float y){g.scale(x,y);}void translate(float x,float y){g.translate(x,y);}void rotate(float r){g.rotate(Math.toRadians(r));}
     void drawColor(int c){g.setColor(new Color(c,true));g.fillRect(-3000,-3000,6000,6000);}
     void draw(Shape s,Paint p){g.setPaint(p.px);if(p.line>0){g.setStroke(new BasicStroke(p.line,1,1));g.draw(s);}else g.fill(s);}
@@ -151,6 +190,60 @@ class Test{
  public static void main(String[] args)throws Exception{
     MainActivity a=new MainActivity();Arena arena=new Arena(a);
     a.screen=MainActivity.Screen.HOME;
+    if(args.length>0&&args[0].equals("gps")){
+      View.width=960;View.height=480;a.showWeapon=true;a.screen=MainActivity.Screen.BATTLE;
+      a.roster=a.mask=7;a.mode=1;a.strictDuel=false;a.day.enabled=true;
+      a.id=1;a.dayOffset=0;a.hp[0]=a.hp[1]=100;a.aimed=0;
+      Room.Match host=new Room.Match(s->{});
+      host.add(s->{});host.add(s->{});
+      host.command(0,"SET 1 90000 3 1 0",10);
+      for(int p=0;p<3;p++){
+        host.command(p,"G 400 100 23 100",100);
+        host.command(p,"DREADY 0 005 "+host.revision,100);
+      }
+      host.command(0,"START",200);
+      if(host.stage!=1)throw new AssertionError("GPS match");
+      new File("tmp/gps").mkdirs();
+      for(int i=0;i<132;i++){
+        a.tick=10000+i*50;a.lastSnapshot=a.tick;
+        a.leftInFilm=49000-i*50;a.clockAt=a.day.fix=a.day.headingAt=a.tick;a.day.err=23;
+        if(i%10==0){
+          int x=400+Math.max(0,Math.min(6,i/10-3));
+          host.command(1,"G "+x+" 100 23 "+a.tick,a.tick);
+          host.command(0,"G 385 100 23 "+a.tick,a.tick);
+          a.day.grid.put(1,x,100,23,a.tick,a.tick);
+        }
+        if(i==8)host.command(0,"USE 0 1",a.tick);
+        host.cycle(a.tick);
+        a.zones[0]=host.zones[0];
+        a.hp[0]=host.hp[0];a.hp[1]=host.hp[1];
+        if(i==108){
+          if(a.zones[0]!=null||a.hp[1]!=100)throw new AssertionError("escape");
+          a.notice="Di luar area bom";a.toastEnd=17000;
+        }
+        if(i==9&&a.zones[0]==null)throw new AssertionError("launch");
+        Canvas.landscape(a,i);
+        BufferedImage frame=draw(arena,"checkGPS");
+        ImageIO.write(frame,"png",new File("tmp/gps/"+String.format("%03d",i)+".png"));
+      }
+      return;
+    }
+    if(args.length>0&&args[0].equals("throw")){
+      View.width=960;View.height=480;a.showWeapon=true;a.screen=MainActivity.Screen.PRACTICE;
+      new File("tmp/throw").mkdirs();
+      for(int i=0;i<180;i++){
+        a.tick=5000+i*1000/30;a.throwAt=a.lastUse=5250+i/60*2000;
+        a.throwKind=a.grenade=i/60;
+        if(a.tick<a.throwAt)a.throwAt=a.lastUse=-10000;
+        a.fuseEnd[1]=a.throwAt+Room.FUSE;
+        boolean hit=a.tick>=a.fuseEnd[1]&&a.throwAt>=0;
+        a.throwTarget=hit||a.throwAt<0?-1:1;a.burstAt=hit?a.fuseEnd[1]:-10000;
+        a.hp[0]=100;a.hp[1]=100-(hit?Room.bombPower(a.grenade):0);
+        BufferedImage frame=draw(arena,"checkThrow");
+        ImageIO.write(frame,"png",new File("tmp/throw/"+String.format("%03d",i)+".png"));
+      }
+      return;
+    }
     if(args.length>0&&args[0].equals("intro")){
       View.width=1280;View.height=720;arena.intro=true;arena.introAt=3000;
       new File("tmp/frames").mkdirs();

@@ -28,6 +28,8 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     Arena overlay;
     ArmView arms;
     // Shared with the renderer.
+    final Room.Zone[] zones=new Room.Zone[6];
+    final long[] zoneDone=new long[6];
     boolean pictureGuide;
     int pendingHue=-1;
     int waiting=-1,asker=-1,askCode,trialCode,checkedMask;
@@ -698,7 +700,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(!daylight()||!day.enabled)return;
         if(clockGood()&&t-lastGridSend>=400){
             String packet=day.packet(t,dayOffset);
-            if(packet!=null){if(id==0&&screen==Screen.ROOM&&Room.outdoor(mode))net.send("SCALE "+Math.round(day.cos*1000));net.send(packet);lastGridSend=t;}
+            if(packet!=null){if(id==0&&screen==Screen.ROOM&&daylight())net.send("SCALE "+Math.round(day.cos*1000));net.send(packet);lastGridSend=t;}
         }
         if(screen==Screen.ROOM&&dayPending&&dayGood()&&cameraHealthy()){
             dayPending=false;
@@ -875,6 +877,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         overlay.clearTouch();overlay.invalidate();
     }
     final long[] smokeEnd=new long[6],guardEnd=new long[6],fuseEnd=new long[6],stockAt=new long[4];
+    long throwAt=-10000,burstAt=-10000; int throwKind,throwTarget=-1;
     long lastUse=-10000,blastAt=-10000,medAt=-10000;
     boolean blastBlocked;
     boolean smoke(){return smokeEnd[me()]>time();}
@@ -899,7 +902,14 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     void deployed(int who,int k,int kind,int target){
         int own=slot(who);
         if(who==id){bag&=~(1<<k);lastUse=time();vibrate(19);}
-        if(k==0){incomingType[target]=kind;if(who==id||target==me())sound("load");}
+        if(k==0){
+            if(who==id){
+                throwAt=lastUse;throwKind=kind;throwTarget=target;burstAt=-10000;
+                if(!daylight())fuseEnd[target]=throwAt+Room.FUSE;
+            }
+            incomingType[target]=kind;
+            if(who==id||target==me())sound("load");
+        }
         if(k==1&&target==me()){trail.air=0;trail.clearing=false;sound("smoke");}
         else if(k==1&&who==id){sound("tag");say("Asap mengenai "+(screen==Screen.PRACTICE?"target":"lawan"));}
         if(k==2&&own==me())sound("tag");
@@ -915,7 +925,13 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(!demo){
             if(k<2&&(impaired()||!nearHuman()||!rival(aimed))){say("Kunci satu lawan dahulu.");return;}
             if(k==0){
-                if(fuseEnd[them]>t||safe[them]>0||(guarded(them)&&grenade!=2)||left()<=Room.FUSE){say("Bom belum bisa digunakan.");return;}
+                if(daylight()){
+                    long clock=t+dayOffset;
+                    if(!clockGood()||!Room.Zone.usable(day.grid,id,clock)||!Room.Zone.usable(day.grid,aimed,clock)){
+                        say("Tunggu GPS stabil dan akurat hingga 5 m");return;
+                    }
+                    if(left()<=Room.Zone.DELAY||zones[id]!=null&&zones[id].end>clock){say("Tunggu bom atau ronde berikutnya");return;}
+                }else if(fuseEnd[them]>t||safe[them]>0||(guarded(them)&&grenade!=2)||left()<=Room.FUSE){say("Bom belum bisa digunakan.");return;}
             }
             if(k==1&&safe[them]>0){say("Lawan masih dalam perlindungan.");return;}
             if(k==1&&clearEnd[them]>t){say("Lawan kebal asap.");return;}
@@ -1800,6 +1816,31 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             }
             if(items[0].equals("MAP")){radar.read(items,time());return;}
             if(items[0].equals("SFX")&&screen==Screen.BATTLE){spatial(Integer.parseInt(items[1]),Integer.parseInt(items[2]));return;}
+            if(screen==Screen.BATTLE&&daylight()){
+                if(items[0].equals("ZGPS")){say("Tunggu GPS stabil dan akurat hingga 5 m");return;}
+                if(items[0].equals("ZONE")){
+                    Room.Zone z=Room.Zone.read(items);
+                    if(z!=null&&z.end>zoneDone[z.source]&&z.end>time()+dayOffset
+                        &&(zones[z.source]==null||z.end>=zones[z.source].end))zones[z.source]=z;
+                    return;
+                }
+                if(items[0].equals("ZEND")&&items.length==5){
+                    int from=Integer.parseInt(items[1]),hit=Integer.parseInt(items[3]),blocked=Integer.parseInt(items[4]);
+                    long end=Long.parseLong(items[2]);
+                    if(from<0||from>=6||zoneDone[from]>=end)return;
+                    zoneDone[from]=end;
+                    if(zones[from]!=null&&zones[from].end>end)return;
+                    Room.Zone prior=zones[from];
+                    zones[from]=null;
+                    if(from==id){
+                        throwTarget=-1;if(hit>=0)burstAt=time();
+                        say(hit<0?"Bom dibatalkan":hit!=0?"Bom mengenai lawan":blocked!=0?"Bom ditangkis":"Bom tidak mengenai lawan");
+                    }else if(hit>=0&&rival(from)&&((hit|blocked)&(1<<me()))!=0)blast((blocked&(1<<me()))!=0);
+                    else if(hit>=0&&prior!=null&&prior.mark==id&&rival(from)&&Room.Zone.usable(day.grid,id,time()+dayOffset)
+                            &&prior.meters(day.grid,id)>Room.Zone.RADIUS)say("Di luar area bom");
+                    return;
+                }
+            }
             if(items[0].equals("GRID")&&items.length==6){
                 if(daylight()&&day.enabled&&clockGood())day.grid.put(Integer.parseInt(items[1]),Integer.parseInt(items[2]),Integer.parseInt(items[3]),Integer.parseInt(items[4]),Long.parseLong(items[5]),time()+dayOffset);
                 return;
@@ -1979,7 +2020,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                 int who=Integer.parseInt(items[1]),target=Integer.parseInt(items[3]);
                 boolean blocked="0".equals(items[2]);
                 if(target==me()&&rival(who))blast(blocked);
-                else if(who==id){say(blocked?"Bom ditangkis":"Bom mengenai lawan");sound(blocked?"tick":"tag");}
+                else if(who==id){if(target==throwTarget){throwTarget=-1;if(!blocked)burstAt=time();}say(blocked?"Bom ditangkis":"Bom mengenai lawan");sound(blocked?"tick":"tag");}
                 return;
             }
             if(items[0].equals("E")&&items.length==67&&screen==Screen.BATTLE){
@@ -2089,6 +2130,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         rocketEnd=0;trackMotion(false);
     }
     void resetPlay(){
+        Arrays.fill(zones,null);Arrays.fill(zoneDone,0);
         if(screen==Screen.PRACTICE){if(skill>=27||skill==15||skill==19||skill==26)skill=0;event=hot=-1;returnNeed=-1;extraBomb=0;Arrays.fill(buff,0);}
         aimDir=-1;aidBoost=lowAt=steadyEnd=0;inspectAt=swapAt=stepBob=-10000;stealth=nextPulse=lastBreath=0;shake=0;resetPing();
         if(screen==Screen.BATTLE&&(mode==Room.GUN||mode==Room.CHAMBER)){readyGun=gunIndex;gunIndex=0;showGun();}
@@ -2100,7 +2142,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         Arrays.fill(blindEnd,0);Arrays.fill(stallEnd,0);
         aimed=-1;
         cooldown=0;Arrays.fill(jamEnd,0);Arrays.fill(clearEnd,0);Arrays.fill(armorEnd,0);Arrays.fill(healing,0);
-        bag=screen==Screen.BATTLE&&hazard()?0:mode==Room.ROYAL?9:15;lastUse=blastAt=medAt=-10000;
+        bag=screen==Screen.BATTLE&&hazard()?0:mode==Room.ROYAL?9:15;throwTarget=-1;burstAt=throwAt=lastUse=blastAt=medAt=-10000;
         Arrays.fill(smokeEnd,0);Arrays.fill(fuseEnd,0);Arrays.fill(guardEnd,0);Arrays.fill(stockAt,0);
         markUntil=0;clip=capacity();flash=lastDamage=charging=lastShot=feedback=-10000;ticks=5;
         if(screen==Screen.PRACTICE){personal=0;id=0;safe[0]=safe[1]=0;score[0]=score[1]=0;hp[0]=hp[1]=100;}
@@ -2147,7 +2189,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(fuseEnd[1]>0&&t>=fuseEnd[1]){
                 int kind=incomingType[1];
                 if(kind==1)jamEnd[1]=t+1400;
-                trainingHit(Room.bombPower(kind));fuseEnd[1]=0;say("Bom mengenai target");
+                throwTarget=-1;burstAt=t;trainingHit(Room.bombPower(kind));fuseEnd[1]=0;say("Bom mengenai target");
             }
             if(trainingRocket>0&&t>=trainingRocket){
                 trainingRocket=0;trainingHit(46);say("Rudal mengenai target");

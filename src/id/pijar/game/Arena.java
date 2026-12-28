@@ -1595,6 +1595,174 @@ final class Arena extends View {
         }
         circle(c,cy,3.1f,INK2,0);circle(c,cy,2.3f,a.onHuman()?LOCK:0xfffe704d,0);
     }
+    // Cosmetic only. USE starts the motion; BLAST remains authoritative.
+    final float[] projected=new float[4];
+    static final int DASHES=64;
+    static final double[] ringE=new double[DASHES*2],ringN=new double[DASHES*2];
+    static {
+        for(int i=0;i<DASHES*2;i++){
+            double a=2*Math.PI*((i/2)+(i%2)*.60)/DASHES;
+            ringE[i]=Room.Zone.RADIUS*Math.sin(a);
+            ringN[i]=Room.Zone.RADIUS*Math.cos(a);
+        }
+    }
+    void groundZones(){
+        if(!a.daylight()||!a.feed.live||a.editHud||a.paused||a.out()||a.blind()||!a.clockGood())return;
+        long clock=now+a.dayOffset;
+        Daylight.Grid grid=a.day.grid;
+        if(!a.day.enabled||a.day.fix<0||now-a.day.fix>1500||!Room.Zone.usable(grid,a.id,clock))return;
+        Daylight.Ground camera=a.day.ground;
+        boolean ready=false;
+        for(Room.Zone z:a.zones){
+            if(z==null||z.end<=clock||z.source!=a.id&&!a.rival(z.source))continue;
+            if(!ready){
+                if(!camera.prepare(now,a.feed.screenAngle,a.day.bias,a.feed.frameFov,a.feed.imageRatio,
+                        getWidth()/s,getHeight()/s,a.zoom))return;
+                ready=true;
+            }
+            double east=-z.east(grid,a.id),north=-z.north(grid,a.id);
+            double range=Math.hypot(east,north);
+            boolean inside=range<=Room.Zone.RADIUS;
+            int hue=z.source==a.id?0xffffbd4b:inside?0xffff523c:0xff43f5b0;
+            float weight=(float)Math.max(2,Math.min(5,24/Math.max(1,range)));
+            if(z.end-clock<1200)weight+=.65f*(1+(float)Math.sin((z.end-clock)*.018));
+            for(int i=0;i<ringE.length;i+=2){
+                if(!camera.segment(east+ringE[i],north+ringN[i],east+ringE[i+1],north+ringN[i+1],projected))continue;
+                float x=c+projected[0],y=cy+projected[1],X=c+projected[2],Y=cy+projected[3];
+                if(Math.max(x,X)<-6||Math.min(x,X)>w+6||Math.max(y,Y)<-6||Math.min(y,Y)>h+6)continue;
+                edge(x,y,X,Y,0xd4111c28,weight+2.6f);
+                edge(x,y,X,Y,hue,weight);
+            }
+        }
+    }
+    // North-up inset. The centre is the fixed landing cell, never the camera reticle.
+    void zoneRadar(){
+        if(!a.daylight()||a.editHud||a.paused||a.out()||a.blind())return;
+        long clock=now+a.dayOffset;
+        Room.Zone show=null;
+        Daylight.Grid grid=a.day.grid;
+        int priority=-1;
+        for(Room.Zone z:a.zones){
+            if(z==null||z.end<=clock||z.source!=a.id&&!a.rival(z.source))continue;
+            int rank=z.source==a.id?1:!Room.Zone.usable(grid,a.id,clock)?2:
+                z.meters(grid,a.id)<=Room.Zone.RADIUS?4:z.meters(grid,a.id)<10?3:0;
+            if(rank>priority||rank==priority&&z.end<show.end){priority=rank;show=z;}
+        }
+        if(show==null)return;
+        boolean own=show.source==a.id;
+        int p=own?show.mark:a.id;
+        boolean good=a.clockGood()&&Room.Zone.usable(grid,p,clock)&&(a.mask&(1<<p))!=0;
+        double dist=good?show.meters(grid,p):0;
+        boolean danger=good&&dist<=Room.Zone.RADIUS;
+        int hue=!good?0xffffce73:danger?0xffff805e:0xff66f1bf;
+        float x=hand(land?c+Math.min((c-120)*.56f,134):c),y=land?cy:cy+100;
+        float scale=land?Math.min(1,(c-145)/165f):.82f;
+        g.save();g.translate(x,y);g.scale(scale,scale);
+        box(-58,-68,58,68,13,0xec0b182b);
+        mid((own?"TARGET":"KAMU")+"   /   5 m",0,-51,11,WHITE,bold,106);
+        circle(0,-6,31,0x553c526c,0);
+        for(int i=0;i<22;i++)arc(0,-6,31,i*360f/22,9,hue,2);
+        edge(-4,-6,4,-6,WHITE,1);edge(0,-10,0,-2,WHITE,1);
+        if(good){
+            float ratio=(float)(Math.min(42,dist*31/Room.Zone.RADIUS)/Math.max(.001,dist));
+            float px=(float)show.east(grid,p)*ratio,py=-6-(float)show.north(grid,p)*ratio;
+            circle(px,py,6,INK2,0);circle(px,py,4.4f,WHITE,0);
+        }
+        mid(!good?"GPS LEMAH":(danger?"DALAM  ":"LUAR  ")+tenths(Math.round(dist*10)*100)+" m",0,47,12,hue,bold,108);
+        mid("LEDAK   "+tenths(show.end-clock)+" dtk",0,61,10,WHITE,bold,104);
+        g.restore();
+    }
+    void throwFx(){
+        float m=now-a.throwAt;
+        if(m<0||a.out()||a.editHud||a.paused)return;
+        float side=Math.min(w,h),size=side/390f;
+        float lift=Pose.ease(0,160,m),snap=Pose.ease(160,320,m);
+        float x=c+side*(.28f-.055f*lift-.105f*snap);
+        float y=h+side*.19f-(h-cy+side*.09f)*lift-side*.065f*snap;
+        int color=a.throwKind==1?0xff4ddfff:a.throwKind==2?0xfff276ff:0xffffa336;
+        float ground=cy+side*.115f;
+        float flash=(now-a.burstAt)/330f;
+        if(flash>=0&&flash<1){
+            float fit=1-flash;
+            light(c,ground,side*(.05f+.13f*flash),alpha(color,.65f*fit));
+            circle(c,ground,side*(.02f+.12f*flash),alpha(color,fit),2*fit+1);
+            for(int j=0;j<(a.eco?6:14);j++){
+                float angle=j*2.4f,r=side*(.04f+.13f*flash);
+                float dx=(float)Math.cos(angle)*r,dy=(float)Math.sin(angle)*r*.78f;
+                edge(c+dx*.7f,ground+dy*.7f,c+dx,ground+dy,alpha(color,fit),2);
+            }
+        }
+        if(a.throwTarget<0||m>Room.FUSE+500||a.daylight()&&m>=910)return;
+        long end=a.daylight()?a.throwAt+Room.Zone.DELAY:a.fuseEnd[a.throwTarget];
+        if(end<=a.throwAt)end=a.throwAt+Room.FUSE;
+        long left=end-now;
+        if(left<=0)return;
+        int landMs=910;
+        boolean landed=m>=landMs;
+        float radius=side*.132f,ry=radius*.43f;
+        int hue=landed?0xffff734c:color;
+        int count=a.daylight()?0:a.eco?16:26;
+        for(int i=0;i<count;i++){
+            double angle=2*Math.PI*i/count,next=angle+3.8/count;
+            float x0=c+radius*(float)Math.cos(angle),y0=ground+ry*(float)Math.sin(angle);
+            float x1=c+radius*(float)Math.cos(next),y1=ground+ry*(float)Math.sin(next);
+            edge(x0,y0,x1,y1,0xb8121b2e,3.8f);
+            edge(x0,y0,x1,y1,hue,1.9f);
+        }
+        float label=ground+ry+16;
+        box(c-55,label-11,c+55,label+11,10,0xee101a27);
+        mid((landed?"LEDAK  ":"JATUH  ")+tenths(landed?left:Math.min(left,landMs-(long)m))+" dtk",c,label+4,11,hue,bold,99);
+        if(landed){
+            float bounce=(m-landMs)/185;
+            float rise=bounce<1?size*8*4*bounce*(1-bounce):0;
+            circle(c,ground-rise,8*size,0xff111c2b,0);
+            circle(c,ground-rise,7*size,color,1.5f);
+            circle(c,ground-rise,3*size,left%180<90?WHITE:hue,0);
+            return;
+        }
+        float u=Math.max(0,(m-320)/(landMs-320f));
+        float bx=c+(x-c)*(1-u),by=ground+(y-ground)*(1-u)-side*.74f*u*(1-u);
+        float z=size*(1-.69f*u)/(1+1.4f*u*(1-u));
+        if(m<590&&a.showWeapon){
+            float back=Pose.ease(320,590,m);
+            g.save();g.translate(x+side*.17f*back,y+(h-cy+side*.12f)*back);
+            g.scale(size,size);g.rotate(17*lift-40*snap+32*back);
+            int dark=0xff101a27;
+            edge(10,38,60,230,dark,56);edge(12,40,62,230,0xff324355,45);
+            edge(24,82,60,221,0xff465d6a,10);
+            box(-14,38,43,68,6,dark);box(-10,43,39,58,3,0xff35495c);
+            box(-5,47,17,51,2,color);
+            box(-19,-7,35,43,13,0xff1c2b39);
+            for(int i=0;i<4;i++){
+                float open=Pose.ease(270,350,m);
+                float px=24-i*9,py=-18+i*8;
+                edge(px,14,px+open*(17-11*i),py-36*open,dark,13);
+                edge(px,14,px+open*(17-11*i),py-36*open,0xff496074,9);
+            }
+            g.restore();
+        }
+        if(u>0&&!a.eco){
+            for(int j=1;j<=6;j++){
+                float v=Math.max(0,u-j*.014f);
+                circle(c+(x-c)*(1-v),ground+(y-ground)*(1-v)-side*.74f*v*(1-v),
+                    z*(10-j),alpha(color,(7-j)*.1f),0);
+            }
+        }
+        g.save();g.translate(bx,by);g.scale(z,z);g.rotate(-22+38*snap+470*u);
+        int shell=0xff172332;
+        circle(13,-29,7,0xffbacbd0,2);
+        box(-9,-33,10,-14,3,shell);box(-14,-35,12,-29,2,0xff8499a3);
+        box(-22,-23,22,27,13,shell);box(-19,-20,17,23,10,0xff465760);
+        box(-15,-18,-9,21,3,0xff73868a);
+        for(int i=-1;i<=1;i++)edge(-19,i*11,18,i*11,shell,3);
+        box(-21,-5,20,5,2,color);box(-16,-4,-8,-1,1,0xfffff8e1);
+        edge(-13,-32,-24,-12,0xffa8b8c2,4);
+        if(m<320&&a.showWeapon){
+            edge(25,19,1,11,0xff101927,16);edge(25,18,2,10,0xff566b79,11);
+            edge(22,15,10,11,0xff819298,2);
+        }
+        g.restore();
+    }
     void effects(int me,boolean demo){
         float smoke=(a.smokeEnd[me]-now)/1000f;
         if(smoke>0){
@@ -1878,6 +2046,7 @@ final class Arena extends View {
         else if(now-a.swapAt<420)lower=Math.max(lower,1-Pose.ease(0,420,now-a.swapAt));
         else if(now-a.stepBob<a.stepSpan)lower+=(a.stepSpan<380?.062f:.038f)*(float)Math.sin(Math.PI*(now-a.stepBob)/a.stepSpan);
         if(!a.feed.live)g.drawColor(INK2);
+        else groundZones();
         if(scoped){
             float q=a.instability()*9;
             g.save();g.translate(q*(float)Math.sin(t*6),q*(float)Math.cos(t*7));optic();g.restore();
@@ -1899,7 +2068,7 @@ final class Arena extends View {
                 vFlash((flashPose.muzzleX-ox)/s,(flashPose.muzzleY-oy)/s,.9f,1-elapsed/109f);
             }
         }
-        effects(me,demo);extraEffects(me,demo);
+        throwFx();effects(me,demo);extraEffects(me,demo);zoneRadar();
         float top=land?100:153;
         if(a.opacity>0){
             fade(0,top,alpha(INK2,a.opacity*.008f),0x00040c1d);

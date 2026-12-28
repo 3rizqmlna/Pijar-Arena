@@ -103,7 +103,8 @@ final class CameraFeed extends TextureView implements TextureView.SurfaceTexture
     private final float[] count=new float[1];
     private final Map<Integer,Object> outputs=new HashMap<>();
     private final QRCodeReader reader=new QRCodeReader();
-    private int rotation,screenAngle=-1;
+    private int rotation;
+    volatile int screenAngle=-1;
     volatile int zoom=1;
     void magnify(int scale){
         if(scale==zoom)return;

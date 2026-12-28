@@ -258,7 +258,7 @@ public final class Room implements Closeable {
         "Kembalikan satu alat yang sudah terpakai.",
         "Batalkan semua bom dan rudal yang menuju tim.",
         "Hilang dari kuncian 3 dtk, berakhir saat menyerang.",
-        "Pantulkan 30% kerusakan selama 4 dtk.",
+        "Pantulkan 30% selama 4 dtk, kecuali bom.",
         "Blokir skill aktif semua lawan selama 4 dtk.",
         "Pasif, bertahan dengan 1 HP sekali per ronde.",
         "Selama 5 detik, ubah 25% daya serangan menjadi HP.",
@@ -361,6 +361,32 @@ public final class Room implements Closeable {
     static String timer(long ms){
         int sec=(int)Math.max(0,(ms+999)/1000);
         return sec/60+":"+(sec%60<10?"0":"")+(sec%60);
+    }
+    // Fixed in the existing shared field grid. Times are on the host clock.
+    static final class Zone {
+        static final int RADIUS=5, DELAY=5000;
+        final int source,mark,kind,x,y,width;
+        long end;
+        Zone(int s,int m,int k,int u,int v,int w,long t){
+            source=s;mark=m;kind=k;x=u;y=v;width=w;end=t;
+        }
+        static boolean usable(Daylight.Grid g,int i,long t){
+            return g.fresh(i,t)&&t-g.stamp[i]<=1200&&g.err[i]<=50&&g.unstable[i]<=g.stamp[i];
+        }
+        double east(Daylight.Grid g,int i){return Daylight.delta(g.x[i],x)*Daylight.STEP*width/1000.;}
+        double north(Daylight.Grid g,int i){return Daylight.delta(g.y[i],y)*Daylight.STEP;}
+        double meters(Daylight.Grid g,int i){return Math.hypot(east(g,i),north(g,i));}
+        boolean inside(Daylight.Grid g,int i,long t){
+            return i!=source&&usable(g,i,t)&&g.stamp[i]<=t&&meters(g,i)<=RADIUS;
+        }
+        String packet(){return "ZONE "+source+" "+mark+" "+kind+" "+x+" "+y+" "+width+" "+end;}
+        static Zone read(String[] v){
+            if(v.length!=8)return null;
+            int s=Integer.parseInt(v[1]),m=Integer.parseInt(v[2]),k=Integer.parseInt(v[3]);
+            int x=Integer.parseInt(v[4]),y=Integer.parseInt(v[5]),w=Integer.parseInt(v[6]);
+            if(s<0||s>=6||m<0||m>=6||k<0||k>2||x<0||x>=1000||y<0||y>=1000||w<225||w>1000)return null;
+            return new Zone(s,m,k,x,y,w,Long.parseLong(v[7]));
+        }
     }
     static final class Match {
         // Host settings. A room revision locks rules and player choices together.
@@ -648,6 +674,8 @@ public final class Room implements Closeable {
             for(long[] list:new long[][]{shield,last,reload,smoke,guard,fuse,useAt,jam,armor,clear,nextHeal,castAt,until,blind,stall,immune,stallSafe,smokeAt,ghost,mirror,mute,vamp,evade,swerve,moved,stepAt,streakAt,fallen,aidSince,aidPing,claim,gas,mine,gasTick,boost,rapid,jammer,rescue,confirmTime,lastTool,guardian,quietUntil})
                 for(int i=0;i<list.length;i++)if(list[i]!=0)list[i]+=gap;
             for(long[] row:recent)for(int i=0;i<6;i++)if(row[i]!=0)row[i]+=gap;
+            for(Zone z:zones)if(z!=null)z.end+=gap;
+            nextZones=0;
             if(field!=null)field.resume(gap);
             start+=gap;lastHill+=gap;nextEvent+=gap;if(eventUntil>0)eventUntil+=gap;if(hotUntil>0)hotUntil+=gap;if(returnAt>0)returnAt+=gap;
             paused=false;
@@ -722,6 +750,8 @@ public final class Room implements Closeable {
             String[] f=text.split(" ");
             int x=Integer.parseInt(f[1]),y=Integer.parseInt(f[2]),e=Integer.parseInt(f[3]);
             long stamp=Daylight.expand(Integer.parseInt(f[4]),t);
+            // A fix taken after detonation must not overwrite the last pre-blast sample.
+            if(stage==1)for(Zone z:zones)if(z!=null&&z.end<=t&&stamp>z.end){resolve(t);break;}
             if(fieldGrid.put(i,x,y,e,stamp,t))broadcast("GRID "+i+" "+x+" "+y+" "+e+" "+stamp);
         }
         final int[] walked=new int[6];
@@ -917,6 +947,7 @@ public final class Room implements Closeable {
         boolean valid(int id,int target){return active(target)&&hostile(id,target);}
         synchronized void remove(int id,Receiver p){
             if(id<=0||players[id]!=p)return;
+            if(zones[id]!=null)finishZone(zones[id],-1,0);
             players[id]=null;mapConsent&=~(1<<id);if(!refCode.isEmpty())notifyRef();resetTrials();ready&=~(1<<id);fieldGrid.forget(id);
             calEnds=0;
             if(stage==1&&mode==ESCORT&&(vips&1<<id)!=0){
@@ -1005,6 +1036,7 @@ public final class Room implements Closeable {
             for(int[] a:new int[][]{scores,teamScore,ko,teamKo,contribution,regen,incoming})Arrays.fill(a,0);
             for(long[] a:new long[][]{shield,reload,useAt,smoke,guard,fuse,castAt,jam,armor,clear,nextHeal,blind,stall,immune,stallSafe})Arrays.fill(a,0);
             Arrays.fill(walked,-1);Arrays.fill(smokeAt,0);Arrays.fill(last,ts-1500);Arrays.fill(hp,100);Arrays.fill(lives,limit);
+            Arrays.fill(zones,null);nextZones=0;
             Arrays.fill(owner,-1);Arrays.fill(bag,15);Arrays.fill(until,0);Arrays.fill(launcher,-1);
             for(int i=0;i<6;i++)rounds[i]=Gun.ALL[kit[i]].capacity;
             winner=-1;roster=mask();stage=1;start=ts+3000;resetExtras(ts);initField();calEnds=0;
@@ -1156,6 +1188,9 @@ public final class Room implements Closeable {
                         if(fuse[k]!=0){broadcast("BLAST "+owner[k]+" 0 "+k);fuse[k]=0;owner[k]=-1;removed++;}
                         if(until[k]!=0){endRocket(k,3);removed++;}
                     }
+                    for(Zone z:zones)if(z!=null&&hostile(z.source,id)&&z.inside(fieldGrid,id,ts)){
+                        finishZone(z,-1,0);removed++;
+                    }
                     if(removed==0){players[id].onEvent("DENY 8");return;}
                 }else if(perk==3){
                     if(msg.length()!=6||ts<blind[team]||ts+Escape.TIME>=start+duration||ts<jam[team]||ts<smoke[team])return;
@@ -1198,6 +1233,16 @@ public final class Room implements Closeable {
                 if(ts<useAt[id]||(bag[id]&(1<<k))==0)return;
                 switch(k){
                   case 0:
+                    if(daylight()){
+                        if(msg.length()!=7||zones[id]!=null||ts+Zone.DELAY>=start+duration)return;
+                        int mark=msg.charAt(6)-48;
+                        if(mark==id||!hostile(id,mark)||!Zone.usable(fieldGrid,mark,ts)
+                            ||!Zone.usable(fieldGrid,id,ts)){
+                            players[id].onEvent("ZGPS");return;
+                        }
+                        zones[id]=new Zone(id,mark,bomb[id],fieldGrid.x[mark],fieldGrid.y[mark],gridWidth,ts+Zone.DELAY);
+                        nextZones=0;break;
+                    }
                     if(fuse[other]!=0||ts<smoke[team]||ts<shield[other]||(ts<guard[other]&&bomb[id]!=2)||ts<jam[team]||ts+FUSE>=start+duration)return;
                     fuse[other]=ts+FUSE;owner[other]=id;incoming[other]=bomb[id];break;
                   case 1:
@@ -1252,6 +1297,9 @@ public final class Room implements Closeable {
             cycle(ts);
         }
         void damage(int id,int other,int power,long ts){
+            damage(id,other,power,ts,true);
+        }
+        void damage(int id,int other,int power,long ts,boolean reflectable){
             if(id<0||id>5)return;
             int team=slot(id);
             if(!valid(id,other)||team==other||players[id]==null)return;
@@ -1267,7 +1315,7 @@ public final class Room implements Closeable {
             int absorb=Math.min(power,plate[other]);plate[other]-=absorb;power-=absorb;if(power<=0)return;
             if(hp[other]>25)restartFeet[defender]=feet[defender];
             int damage=Math.min(!camp(defender,ts)&&ts<armor[other]?2*((power+2)/4):power,hp[other]);
-            boolean reflected=ts<mirror[other]&&!camp(defender,ts);
+            boolean reflected=reflectable&&ts<mirror[other]&&!camp(defender,ts);
             if(damage>=hp[other]&&guardian[other]>ts){
                 guardian[other]=0;damage=hp[other]-1;broadcast("SURVIVE "+defender);
             }else if(damage>=hp[other]&&skills&&!hazard()&&event!=6&&ability[defender]==12&&(spent&(1<<defender))==0){
@@ -1337,6 +1385,29 @@ public final class Room implements Closeable {
             int id=launcher[k];until[k]=0;launcher[k]=-1;
             broadcast("ENDROCKET "+id+" "+k+" "+outcome);
         }
+        final Zone[] zones=new Zone[6];
+        long nextZones;
+        void finishZone(Zone z,int hits,int blocked){
+            zones[z.source]=null;
+            broadcast("ZEND "+z.source+" "+z.end+" "+hits+" "+blocked);
+        }
+        void explode(Zone z){
+            int id=z.source,hit=0,stopped=0,seen=0;
+            long at=z.end;
+            if(players[id]==null||at>=start+duration){finishZone(z,-1,0);return;}
+            for(int p=0;p<6;p++){
+                int k=slot(p),bit=1<<k;
+                if(players[p]==null||p==id||k==slot(id)||!valid(id,k)||!hostile(id,p)
+                    ||(seen&bit)!=0||!z.inside(fieldGrid,p,at))continue;
+                seen|=bit; // Classic has one shared HP pool per side.
+                heal(k,at);
+                if(shield[k]>at||(guard[k]>at&&z.kind!=2)){stopped|=bit;continue;}
+                if(z.kind==1&&clear[k]<=at)jam[k]=at+1400;
+                hit|=bit;
+                damage(id,k,bombPower(z.kind),at,false);
+            }
+            finishZone(z,hit,stopped);
+        }
         private void resolve(long t){
             updateField(t);if(field!=null)field.tick(t);
             // Process detonations in chronological order, even on a delayed network tick.
@@ -1345,6 +1416,11 @@ public final class Room implements Closeable {
                 for(int k=0;k<6;k++)if(fuse[k]!=0&&fuse[k]<=t&&(who<0||fuse[k]<fuse[who]))who=k;
                 int dest=-1;
                 for(int k=0;k<6;k++)if(until[k]!=0&&until[k]<=t&&(dest<0||until[k]<until[dest]))dest=k;
+                Zone first=null;
+                for(Zone z:zones)if(z!=null&&z.end<=t&&(first==null||z.end<first.end))first=z;
+                if(first!=null&&(who<0||first.end<=fuse[who])&&(dest<0||first.end<=until[dest])){
+                    explode(first);continue;
+                }
                 if(dest>=0&&(who<0||until[dest]<fuse[who])){
                     int id=launcher[dest],k=slot(dest);long when=until[dest];
                     if(players[dest]==null||players[id]==null||!active(k)||when>=start+duration){endRocket(dest,2);continue;}
@@ -1362,7 +1438,7 @@ public final class Room implements Closeable {
                 broadcast("BLAST "+id+" "+(blocked?0:1)+" "+who);
                 if(!blocked){
                     if(bomb[id]==1&&when>=clear[who])jam[who]=when+1400;
-                    damage(id,who,bombPower(bomb[id]),when);
+                    damage(id,who,bombPower(bomb[id]),when,false);
                 }
             }
             for(int k=0;k<6;k++)heal(k,t);
@@ -1406,6 +1482,10 @@ public final class Room implements Closeable {
             if(stage==0&&daylight())for(int i=0;i<6;i++)if(!fieldGrid.fresh(i,t)||outdoor(mode)&&fieldGrid.err[i]>65)ready&=~(1<<i);
             if(stage==2)fieldGrid.clear();
             if(stage==1&&!paused){resolve(t);if(decide(t)){stage=2;endSeries();}}
+            if(stage==1&&!paused&&t>=nextZones){
+                for(Zone z:zones)if(z!=null)broadcast(z.packet());
+                nextZones=t+500;
+            }
             if(stage==1&&field!=null)field.map(t);
             if(local&&referee!=null)board(t);
             if(stage==1&&local)frame=new StringBuilder(1024);
