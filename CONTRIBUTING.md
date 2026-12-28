@@ -1,8 +1,10 @@
 # Berkontribusi ke Pijar Arena
 
+[Panduan komunitas](.github/CODE_OF_CONDUCT.md) · [Bantuan pemain](.github/SUPPORT.md) · [Laporkan masalah keamanan](.github/SECURITY.md)
+
 ## Melaporkan masalah
 
-Pilih **Issues → New issue**. Untuk masalah bidikan atau koneksi, sebutkan model HP, Android, versi game, jumlah pemain, mode, jenis jaringan, serta urutan langkah. Beri tahu apa yang terjadi dan apa yang seharusnya terjadi.
+Pilih **Issues → New issue**. Sebutkan apakah kamu memasang APK rilis atau membangun dari sumber. Untuk build sendiri, cantumkan hasil `git rev-parse --short HEAD`. Untuk masalah bidikan atau koneksi, sebutkan model HP, Android, versi game, jumlah pemain, mode, jenis jaringan, serta urutan langkah. Beri tahu apa yang terjadi dan apa yang seharusnya terjadi.
 
 Jangan lampirkan QR undangan, PIN, alamat IP, koordinat, identitas pemain, kunci atau foto orang lain. Untuk celah keamanan atau kebocoran data, hubungi pengelola secara pribadi dan hindari memuat rinciannya di issue publik.
 
@@ -52,6 +54,10 @@ bash test-vercel.sh
 ```
 
 Skrip tes menjalankan Redis sendiri di loopback. Konfigurasi produksi tidak diperlukan. Jika mengubah protokol, periksa jalur lokal dan online serta jelaskan apakah semua pemain perlu memperbarui APK bersamaan. Untuk perubahan kamera atau GPS, pisahkan hasil simulasi dari uji HP di lapangan. [Daftar uji lapangan](PANDUAN.md#uji-kesiapan-130)
+
+## Menguji zona GPS dan tampilan AR
+
+Sesudah tes di atas, ikuti [simulasi batas AR](docs/pijar-ground-ar.md#pemeriksaan). Bandingkan hasil [GroundTest](tests/GroundTest.java) dan [ZoneTest](tests/ZoneTest.java) dengan perubahan yang kamu buat. Untuk uji di lapangan gunakan build yang sama pada semua HP. Jangan sertakan lokasi nyata di laporan.
 
 ## Meninjau pull request
 

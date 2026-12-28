@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Bantuan instalasi dan koneksi
+    url: https://github.com/3rizqmlna/Pijar-Arena/blob/main/.github/SUPPORT.md
+    about: Periksa APK, QR, izin kamera, GPS, dan ruang sebelum mengirim laporan.
+  - name: Laporan keamanan atau privasi
+    url: https://github.com/3rizqmlna/Pijar-Arena/security/policy
+    about: Baca cara menghubungi pengelola tanpa mengungkap rincian di ruang publik.

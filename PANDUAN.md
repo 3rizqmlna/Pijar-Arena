@@ -4,6 +4,8 @@
 
 Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu memakai versi 13.0 dan undangan baru. Tidak perlu kartu, seragam, pemilihan nomor sasaran atau pendaftaran wajah. Preset kontrol PA10 dan PA11 masih dapat digunakan.
 
+> **Cek asal APK.** Panduan ini membahas [rilis v13.0](https://github.com/3rizqmlna/Pijar-Arena/releases/tag/v13.0). Kode di `main` juga memuat [animasi lempar, zona GPS, dan batas AR](docs/pijar-ground-ar.md) dari [PR #1](https://github.com/3rizqmlna/Pijar-Arena/pull/1). Fitur ini belum ada di APK rilis tersebut. Pastikan seluruh pemain memakai build yang sama.
+
 ## Mulai dari sini
 
 - **Pemain baru** · [Main cepat](#main-cepat) · [Kalibrasi](#kalibrasi-sebelum-mulai) · [Bantuan](#jika-ada-kendala)
@@ -359,7 +361,9 @@ Pada mode biasa ada empat tombol item di sisi yang berlawanan dengan tombol temb
 | 4 | Medis | Memulihkan hingga 40 HP seketika. |
 | 4 | Regenerasi | Memulihkan 10 HP per detik selama 6 detik, sampai HP penuh. Berhenti jika HP tim habis. |
 
-Saat bermain bersama teman, arahkan titik tengah ke badan lawan sebelum mengetuk bom atau asap. Ketiga jenis bom memberi waktu 1,45 detik untuk bereaksi. Satu sasaran hanya dapat menerima satu ancaman bom pada satu waktu. Asap tidak membatalkan bom yang telah dilempar. Bom tidak memakai koordinat GPS atau perhitungan jarak nyata. Di Klasik semua item berlaku untuk tim. Di Team Deathmatch dan Free for All, bom dan asap berlaku pada lawan yang terkunci, sedangkan tameng, medis dan regenerasi berlaku untuk pemakai.
+**APK rilis v13.0.** Arahkan titik tengah ke badan lawan sebelum mengetuk bom atau asap. Ketiga jenis bom memberi waktu 1,45 detik untuk bereaksi. Satu sasaran hanya dapat menerima satu ancaman bom pada satu waktu. Asap tidak membatalkan bom yang telah dilempar. Bom tidak memakai koordinat GPS atau perhitungan jarak nyata. Di Klasik semua item berlaku untuk tim. Di Team Deathmatch dan Free for All, bom dan asap berlaku pada lawan yang terkunci, sedangkan tameng, medis dan regenerasi berlaku untuk pemakai.
+
+**Versi pengembangan setelah PR #1.** Di pertandingan dengan GPS, posisi sasaran saat lemparan diterima admin menjadi pusat zona tetap. Bom, EMP, dan Tembus memiliki radius 5 m dan jeda 5 detik. Pelempar dan rekan satu tim tidak terkena ledakan. Di Klasik, HP tim tetap dipakai bersama. Tanpa GPS, bom tetap memakai sasaran terkunci dan jeda 1,45 detik. Ketiga jenis bom tidak dipantulkan oleh Reflect dalam versi pengembangan ini. [Simulasi zona](README.md#pratinjau-zona-ar) · [Panduan AR](docs/pijar-ground-ar.md)
 
 **Latihan sendiri** dapat diakses lewat **Coba kamera**. Tombol **Skill & item** juga tersedia di sini. Bom, EMP, Tembus, asap, Gelap, Macet, dan Rudal ditujukan ke target latihan virtual. HP target dan HP kamu ditampilkan terpisah. Saat target kalah, HP target kembali ke 100. Untuk melatih pertahanan, ketuk **Uji rudal**. Ini memulai serangan dari lawan virtual yang bisa kamu hindari atau tangkis dengan Tameng atau Redam. Item pulih setelah 6 detik dan skill aktif setelah 6,5 detik. Beberapa skill baru hanya menampilkan simulasi dalam latihan. Uji efek antarpemain dalam pertandingan bersama teman.
 
