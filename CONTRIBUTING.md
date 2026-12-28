@@ -12,9 +12,9 @@ Jangan lampirkan QR undangan, PIN, alamat IP, koordinat, identitas pemain, kunci
 2. Buka terminal. Ganti `NAMA_AKUN` dengan nama pengguna GitHub milikmu.
 
    ```bash
-   git clone https://github.com/NAMA_AKUN/pijar-arena.git
-   cd pijar-arena
-   git remote add upstream https://github.com/3rizqmlna/pijar-arena.git
+   git clone https://github.com/NAMA_AKUN/Pijar-Arena.git
+   cd Pijar-Arena
+   git remote add upstream https://github.com/3rizqmlna/Pijar-Arena.git
    git switch -c perbaikan/bidik-siang
    ```
 
@@ -29,7 +29,7 @@ Jangan lampirkan QR undangan, PIN, alamat IP, koordinat, identitas pemain, kunci
    git push -u origin perbaikan/bidik-siang
    ```
 
-5. Pada fork, klik **Compare & pull request**. Pilih tujuan **3rizqmlna/pijar-arena** di cabang **main**. Jelaskan hasil pengujian, tunggu tinjauan, lalu kirim perbaikan lanjutan ke cabang yang sama.
+5. Pada fork, klik **Compare & pull request**. Pilih tujuan **3rizqmlna/Pijar-Arena** di cabang **main**. Jelaskan hasil pengujian, tunggu tinjauan, lalu kirim perbaikan lanjutan ke cabang yang sama.
 
 Jika punya akses tulis langsung, kamu bisa membuat cabang di repo utama dan membuka pull request dari sana. Untuk perubahan berikutnya lewat fork, pilih **Sync fork → Update branch** di GitHub, lalu jalankan `git switch main` dan `git pull --ff-only origin main` sebelum membuat cabang baru.
 

@@ -1,6 +1,15 @@
-# Pijar Arena 13.0 · SANSGAME STATION
+# Panduan Pijar Arena 13.0
+
+[Beranda](README.md) · [Unduh APK Android](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.0/Pijar-Arena-13.0.apk) · [Panduan offline](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.0/Pijar-Arena-13.0-Panduan.html)
 
 Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu memakai versi 13.0 dan undangan baru. Tidak perlu kartu, seragam, pemilihan nomor sasaran atau pendaftaran wajah. Preset kontrol PA10 dan PA11 masih dapat digunakan.
+
+## Mulai dari sini
+
+- **Pemain baru** · [Main cepat](#main-cepat) · [Kalibrasi](#kalibrasi-sebelum-mulai) · [Bantuan](#jika-ada-kendala)
+- **Admin ruang** · [Mengatur permainan](#mengatur-permainan) · [Mode dan skor](#mode-dan-skor) · [Skill dan perlengkapan](#skill-dan-perlengkapan)
+- **Di lapangan** · [Uji kesiapan](#uji-kesiapan-130) · [Bidikan otomatis](#bidikan-otomatis) · [Batas deteksi dan privasi](#batas-deteksi-dan-privasi)
+- **Pengembang** · [Kontribusi](CONTRIBUTING.md) · [Membangun dari kode sumber](#membangun-dari-kode-sumber) · [Hasil uji](tests/HASIL-130.txt)
 
 ## Perubahan 13.0
 
@@ -31,7 +40,7 @@ Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu
 - Gunakan **Siang + GPS**. Setelah **Uji bidik** disetujui, HP pembidik bisa menyimpan satu kategori warna baju di RAM per pemain. Ulangi untuk setiap kawan dan lawan. Perubahan daftar pemain dan keluar ruang menghapus profil ini. Sampel dari tengah tubuh yang gelap, pucat, bercampur atau terlalu kecil diabaikan. Konflik jelas dengan warna unik peserta lain menahan bidikan. Warna saja tidak pernah memilih sasaran, membuka tembakan atau menentukan tim. Senter tetap opsional di mode terpisah.
 - Pasang hotspot sebelum membuat undangan. Jika alamat LAN terdeteksi saat memakai Online, pindai QR agar HP mencoba koneksi langsung, lalu kembali ke internet bila perlu. QR bisa memuat alamat privat admin. Kode biasa 16 karakter tetap melalui internet. Mode Wi-Fi lokal tersedia untuk main tanpa internet.
 - Pembacaan dan pengiriman HTTPS berjalan terpisah. Grafik ping bisa diatur lewat ikon matahari. Tamu melihat waktu pulang-pergi sendiri, admin melihat angka terburuk yang dilaporkan. Lihat tests/HASIL-124.txt untuk batas pengujian.
-- Situs rilis 12.4 berada di https://pijar-arena.workspace-tt-5801.chatgpt.site/ dan panduan disertakan di situs. Lihat PUBLIKASI.md untuk persiapan Google Play.
+- Arsip [situs versi 12.4](https://pijar-arena.workspace-tt-5801.chatgpt.site/) memuat panduan lama. Untuk versi terbaru, gunakan [GitHub Releases](https://github.com/3rizqmlna/Pijar-Arena/releases/latest). Lihat PUBLIKASI.md untuk persiapan Google Play.
 
 
 - Pembuka SANSGAME STATION berlangsung 2,7 detik sebelum menu utama. Ketuk untuk melewatinya.
@@ -60,7 +69,7 @@ Ruang baru memakai **Siang**. Tidak ada kedipan senter selama pengenalan. Admin 
 
 ## Main cepat
 
-1. Pasang **Pijar-Arena-13.0.apk** di setiap HP. Buka **Coba kamera**, izinkan kamera belakang dan coba bidik tubuh teman yang setuju bermain.
+1. Pasang **[Pijar-Arena-13.0.apk](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.0/Pijar-Arena-13.0.apk)** di setiap HP. Buka **Coba kamera**, izinkan kamera belakang dan coba bidik tubuh teman yang setuju bermain.
 2. Untuk bermain di lapangan, pilih **Wi-Fi lokal** di semua HP dan gunakan satu hotspot pribadi. Admin membuat ruang lalu memilih **+ Undang** di kanan atas lobi. Teman menekan **Pindai QR teman** dan memindai layar admin. Untuk masuk manual gunakan IP dan PIN 4 digit.
 3. Jika memilih internet, pilih **Online → Server → Otomatis** di tiap HP. Gunakan **Uji online** pada jaringan yang ingin dipakai. Setelah berhasil, admin mengetuk **Buat ruang online → + Undang**. Teman memilih **Gabung dengan QR** atau mengetik kode 16 karakter. Jangan memakai kode lama. Bila koneksi gagal, coba pilihan server lain atau jalur lokal.
 4. Admin membuka **Mode & aturan**. Pilih **Tim**, **Solo**, **Spesial**, **Lapangan** atau **Baru**, lalu nama mode. Ketuk **Cara main** untuk membaca aturan. Sesuaikan tab lain bila perlu, lalu tekan **Terapkan**. Perubahan pengaturan membatalkan status siap. Semua pemain bisa mengetuk **Cara main** di lobi.
