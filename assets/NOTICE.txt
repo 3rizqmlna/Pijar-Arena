@@ -1,0 +1,8 @@
+Pijar Arena 12.4
+Object detection model: EfficientDet-Lite0 (COCO) by TensorFlow Authors.
+https://storage.googleapis.com/download.tensorflow.org/models/tflite/task_library/object_detection/android/lite-model_efficientdet_lite0_detection_metadata_1.tflite
+Google AI Edge LiteRT 1.4.1, Copyright The TensorFlow Authors. See TensorFlow-LICENSE.txt.
+ZXing core 3.5.3, Copyright ZXing authors. See Apache-LICENSE.txt.
+Merriweather and Oswald are used under the SIL Open Font License. See the OFL files in this directory.
+The ten weapon effects are original synthesized sounds, mixed to mono at 48 kHz.
+The heartbeat, breathing and English announcer samples were generated for Pijar Arena. The reload variants and short ringing sound are custom effects.

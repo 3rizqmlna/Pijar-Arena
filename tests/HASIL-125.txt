@@ -1,0 +1,10 @@
+Pijar Arena 12.5 · 28 Desember 2026
+APK id.pijar.game, kode versi 19, Android minimum 26, target 36.
+APK SHA-256 7be244f09e54a1c3f93bec819fd24a62d0d263617a21e98026c3d34ffa8351f6
+SHA-256 sertifikat 1e4a66592d557ec4f1ccc86e4a2b7b48c4433f6a68569a8ba6ac45c196e4aefc
+Sertifikat sama dengan rilis 12.4. APK diverifikasi dengan apksigner dan zipalign. AAB ditandatangani mandiri dan diperiksa dengan jarsigner serta bundletool.
+
+1. bash test.sh dan bash test-hud.sh selesai dengan status 0. Lima ukuran antarmuka, 23 mode, 32 skill, 20 perlengkapan dan 23 kontrol. Uji lama mencakup saluran MQTT TLS, WSS, TCP, lobi, aktivasi skill, skor, hasil, pertandingan ulang dan sensor sintetis. Panduan berisi 92 entri dan lima simulasi. Pemeriksaan navigasi, filter dan daftar kesiapan lolos.
+2. bash test-vercel.sh lulus. Skrip menjalankan gerbang TLS lokal dengan dua objek server yang memiliki koneksi Redis terpisah, Redis lokal, dan klien Java yang menggunakan kode jaringan aplikasi. Koneksi dibagi bergantian antara kedua server. Diuji penolakan akses yang keliru, enam klien dalam satu ruang, konfirmasi bidik, skor, putus dan masuk kembali, serta Team Deathmatch tiga klien dengan data posisi sintetis. Teman satu tim tetap 100 HP, lawan 80 HP.
+3. Empat pengujian Node lulus. Pengujian meliputi respons status tanpa kunci, penolakan kunci keliru, pengiriman lintas instans tanpa duplikasi, isolasi ruang, tanpa pemutaran ulang, dan simulasi skrip halaman ping melalui dua WebSocket.
+4. Pada uji akhir dengan dua koneksi Java ke loopback di satu mesin, 12 sampel menghasilkan median 3,5 ms dan puncak 19 ms. Angka ini hanya memeriksa alur fungsi secara lokal. Jaringan internet, infrastruktur Vercel, pemutusan otomatis pada 300 detik dan dua HP fisik belum diuji. Target ping di bawah 60 ms di lapangan belum dibuktikan.

@@ -1,0 +1,29 @@
+PIJAR ARENA 13.0  /  SANSGAME STATION
+Paket id.pijar.game  •  versionCode 20  •  Android minimum API 26  •  target API 36
+
+APK dan AAB
+Pemeriksaan APK memakai apksigner, zipalign dan aapt. Tanda tangan APK v2 dan v3 valid serta sama dengan APK 12.5. Bundletool berhasil memvalidasi AAB dan membuat APK universal. Kunci pengembang tidak disertakan.
+ba326948461c74573108ccc384814bec0e8d2a2d58a931dde10c08dc328eab07  Pijar-Arena-13.0-Panduan.html
+f3f11ace3affa4f6f727ae55cd4cc9b901ca15045434f7ebdf42cf6ce5510890  Pijar-Arena-13.0.aab
+1276b43dab588e3302b771d8cbef80028b1999586d4da7a522f0b0c5628da108  Pijar-Arena-13.0.apk
+
+Kamera dan GPS
+- DayTest lulus pada 2.592 konfigurasi geometri sintetis. Ada pemeriksaan tambahan untuk tubuh tumpang tindih, waktu GPS, pembacaan di tepi grid dan arah kompas yang tidak stabil.
+- ThirteenTest memeriksa identitas lintasan berbeda, pengulangan bingkai, usia pengamatan, koreksi kontras dan warna pada batas dua kelompok. Warna tidak memberi identitas sendiri.
+- Model detect.tflite dengan LiteRT di komputer mengenali tubuh di tengah pada 4 orientasi × 3 pembesaran dan tidak menemukan tubuh pada input kosong. Pada 28 variasi ukuran kecil dari satu contoh, 9 masuk bidikan dengan 1×, 20 setelah pemeriksaan kedua 2× bila tersedia. Ini bukan ukuran akurasi identitas, persentase keberhasilan lapangan atau perbandingan lintas versi. Contoh tidak masuk dalam paket sumber.
+
+Jaringan dan permainan
+- Pengujian Java melalui TCP lokal, satu admin dan lima tamu ditambah satu HP wasit simulasi. Sebanyak 180 respons SYNC diterima berurutan. Jeda darurat, mulai ulang dan izin tampilan posisi wasit lulus. Saat satu pemain belum menyetujui, tidak ada posisi yang dikirim pada papan skor wasit.
+- LocalFieldTest memakai enam klien pada komputer yang sama untuk menguji pembaruan posisi GPS, pembaruan langkah dan 280 balasan SYNC. Hit pada teman dan lawan tanpa GPS ditolak. Setelah GPS kembali, keenam klien melihat empat hit yang sama dan berurutan. Tidak ada pengukuran radio, operator, atau jaminan batas 60 ms.
+- Delapan mode dengan tujuan GPS diuji lewat enam mesin status pemain. Uji terpisah mencakup lima mode baru, Recon, Support, penanda tim, ranjau, KO, waktu reload, pergantian raksasa dan zona yang diperebutkan. Satu duel simulasi TCP 60 detik berakhir dengan hasil identik dan lobi dapat dipakai lagi.
+- Pengujian relay lokal dengan WebSocket, TLS dan Redis lulus. Empat tes Node lulus. Tidak ada pengujian layanan Vercel pengguna atau perubahan server publik.
+
+Tampilan
+- test-hud.sh, lima ukuran layar, 28 mode, 32 skill, 22 pilihan item/class/alat dan 23 kontrol. Pemeriksaan batas sentuh dan jarak lulus.
+- Panduan HTML berisi 99 entri dan 8 simulasi antarmuka. Pencarian, pengelompokan, navigasi dan daftar periksa lulus.
+
+Batas pengujian
+Belum ada uji langsung pada POCO X3 NFC atau di lapangan. Pencahayaan, suhu, keterlambatan dan ketelitian kompas dan GPS di lokasi dapat memengaruhi hasil. Jaga jarak aman dan minta izin semua peserta. Gunakan jaringan pribadi untuk data LAN.
+
+Instalasi Android 12
+APK dipasang dengan adb pada emulator Android 12 x86_64. Package Manager menampilkan versionName 13.0 dan versionCode 20. Menu utama tampil dan MainActivity tercatat aktif. Peluncuran pertama melewati batas waktu tunggu adb. Android menampilkan dialog System UI tidak merespons pada emulator, sehingga interaksi kamera, kontrol langsung, rotasi dan pertandingan penuh di emulator belum dapat dikonfirmasi. Pemeriksaan tata letak di atas memakai pengujian tampilan terpisah.

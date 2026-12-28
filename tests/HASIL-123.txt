@@ -1,0 +1,70 @@
+Pijar Arena 12.3   /   27 Desember 2026
+Hasil uji teknis untuk APK dan sumber di paket ini
+
+Perangkat fisik belum diuji. Belum ada angka akurasi deteksi tubuh atau identifikasi pemain di lapangan. Skenario sintetis memeriksa aturan logika. Penerangan, kamera, jarak, kepadatan orang, arah kompas dan kualitas GPS dapat memengaruhi hasil.
+
+1. bash test.sh
+Rangkaian uji selesai dengan status 0. Termasuk 2.592 skenario geometri, pelacakan gambar sintetis, kondisi penerimaan atau penolakan uji bidik, perlindungan kawan, mode, senjata, sinkronisasi dan koneksi. ShirtTest menguji ekstraksi kategori warna NV21, rotasi dan zoom, warna netral dan campuran, peserta dengan warna yang sama, konflik dan reset.
+
+2. bash test-hud.sh
+Simulasi Java, lima ukuran layar 390×675, 390×866, 650×360, 720×540 dan 800×360. Pemeriksaan area sentuh dan jarak, 23 mode, 32 skill, 20 pilihan perlengkapan dan 23 kontrol lolos. Tampilan pratinjau bukan tangkapan layar dari HP. Pencarian 92 entri panduan, tautan internal dan daftar periksa diuji dengan python3 tests/checkguide.py.
+
+3. Uji perantara HTTPS publik
+Koneksi internet asli dari JVM yang sama. Dua klien dapat masuk, menguji bidik dan tembakan, menampilkan 10 poin dan 80 HP serta memulihkan skor saat menyambung ulang. Tiga klien bertukar posisi sintetis, memulai Team Deathmatch dan menerima hasil serangan yang sama. Rekan 100 HP dan lawan 80 HP.
+Di sesi terpisah, tiga klien menguji kombinasi koneksi langsung lewat loopback dan HTTPS publik. Satu jalur langsung diputus dan slot pulih lewat HTTPS. Loopback tidak mengukur kinerja hotspot fisik. Uji ini tidak mewakili semua operator, layanan MQTT, atau kondisi lapangan.
+
+4. Ping antarklien di jaringan pengujian
+12 sampel per sesi. Latensi saat uji dipengaruhi jaringan dan layanan. Selisih antar sesi tidak membuktikan seberapa besar efek perubahan kode. Grafik web khusus mengukur satu permintaan HTTPS, sehingga hasilnya berbeda dari ping game.
+
+Sebelum
+sample 1 1324 ms
+sample 2 1168 ms
+sample 3 1120 ms
+sample 4 1044 ms
+sample 5 1320 ms
+sample 6 1333 ms
+sample 7 1052 ms
+sample 8 1015 ms
+sample 9 1004 ms
+sample 10 1072 ms
+sample 11 1013 ms
+sample 12 1148 ms
+RTT n=12 min=1004 median=1096.0 mean=1134.4166666666667 max=1333 ms
+Awal
+sample 1 1393 ms
+sample 2 780 ms
+sample 3 1120 ms
+sample 4 1051 ms
+sample 5 756 ms
+sample 6 797 ms
+sample 7 783 ms
+sample 8 787 ms
+sample 9 636 ms
+sample 10 761 ms
+sample 11 713 ms
+sample 12 910 ms
+RTT n=12 min=636 median=785.0 mean=873.9166666666666 max=1393 ms
+Terakhir
+sample 1 1258 ms
+sample 2 1275 ms
+sample 3 839 ms
+sample 4 837 ms
+sample 5 746 ms
+sample 6 810 ms
+sample 7 724 ms
+sample 8 743 ms
+sample 9 807 ms
+sample 10 828 ms
+sample 11 907 ms
+sample 12 748 ms
+RTT n=12 min=724 median=819.0 mean=876.8333333333334 max=1275 ms
+
+5. Build
+id.pijar.game, versi 17, minimum 26, target 36. APK dan APK universal dari AAB lolos verifikasi apksigner dan zipalign -c -P 16 4. AAB diperiksa dengan bundletool validate dan jarsigner. Model deteksi dan sampel suara dipaketkan tanpa kompresi. Kunci pribadi dan berkas sandi tidak disertakan.
+
+6. Verifikasi tambahan
+Uji aktivitas tiga klien setelah penambahan skenario warna lolos. Profil warna hasil konfirmasi bertahan saat ronde dimulai. Saat arah GPS menuju P2 namun sampel warna cocok dengan P3 yang satu tim, target dibatalkan dan pemicu dilepas. Saat data GPS hilang, kunci sasaran otomatis dilepas.
+
+APK yang diunduh melalui situs publik diperiksa byte demi byte terhadap APK lokal. Keduanya identik. Sidik jari sertifikat sama dengan APK 12.2. Setelah pembaruan perantara, simulasi masuk ruang, konfirmasi, tembakan, dan pemulihan skor tetap berhasil. Tes web 4 dari 4 putaran berhasil. Angka ping web tidak mewakili RTT game.
+cd93360cdd4f9cde56634a54e5d179e49ba8dc087e998535a25fa7034213b5cf  Pijar-Arena-12.3.apk
+2ee4efe34423d997b9ffb2389c3de946feaf86f15983cff0dbacf0e739ee8053  Pijar-Arena-12.3.aab

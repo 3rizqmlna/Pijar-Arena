@@ -1,0 +1,181 @@
+Pijar Arena 12.2 · SANSGAME STATION
+27 Desember 2026
+
+Uji jaringan publik
+Jalur yang diuji adalah https://pijar-lintas-4c55.workspace-tt-5801.chatgpt.site
+Pengujian memakai koneksi internet dari satu mesin melalui proksi jaringan pengujian, dengan kelas Java Room, Relay, Online dan WebRelay yang juga dimuat dalam APK. Pada jaringan ini, percobaan ke broker MQTT eksternal terkendala DNS. Mode Otomatis memilih Pijar HTTPS. Tombol uji dua arah di laman publik berhasil, tiga permintaan dalam 927 ms. Itu durasi tes web, terpisah dari latensi dalam aplikasi.
+
+Satu percobaan awal menggabungkan tamu bersamaan gagal dengan pesan ERROR invite. Setelah penyesuaian waktu tunggu dan pencarian ulang sebelum JOIN, hasil uji akhir di bawah meliputi tiga ronde uji dengan tiga klien, serta satu uji otomatis dengan dua klien yang memeriksa masuk ruang, uji bidik, poin, HP dan sambung ulang. Uji tim menggunakan petak posisi buatan, bukan GPS fisik. Tembakan ke rekan setim diperiksa melalui aturan server pertandingan.
+
+Belum diuji pada POCO X3 NFC, dua HP fisik, dua operator berbeda atau pemain di lapangan. Waktu respons dapat terasa lambat. Jika Uji online memperingatkan adanya penundaan, coba jaringan lain atau Wi-Fi lokal.
+
+Pijar HTTPS: 3 clients joined one room
+All three clients received all artificial positions
+TDM started, calibration RTT 1035 ms
+PASS: teammate 100 HP, opponent 80 HP; same hit event on all three clients
+
+Membuat ruang uji
+Menyambungkan pemain kedua
+Memeriksa balasan admin
+Menguji konfirmasi bidikan
+Menguji tembakan dan skor
+Menguji sambung ulang
+OK
+Admin  •  Pijar HTTPS / 443
+Tamu  •  Pijar HTTPS / 443
+Waktu bolak-balik  •  885 ms
+
+Dua koneksi di HP ini berhasil masuk satu ruang. Keduanya mencatat 10 poin dan 80 HP tersisa pada admin. Pemain kedua tersambung kembali dengan skor yang sama. Balasan uji bidik diterima.
+
+Respons lambat. Tembakan bisa terlambat. Coba jaringan lain atau Wi-Fi lokal sebelum bertanding.
+
+Pijar HTTPS: 3 clients joined one room
+All three clients received all artificial positions
+TDM started, calibration RTT 1088 ms
+PASS: teammate 100 HP, opponent 80 HP; same hit event on all three clients
+
+Pijar HTTPS: 3 clients joined one room
+All three clients received all artificial positions
+TDM started, calibration RTT 903 ms
+PASS: teammate 100 HP, opponent 80 HP; same hit event on all three clients
+
+Pemeriksaan APK, antarmuka dan panduan
+Verifies
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: 1e4a66592d557ec4f1ccc86e4a2b7b48c4433f6a68569a8ba6ac45c196e4aefc
+package: name='id.pijar.game' versionCode='16' versionName='12.2' platformBuildVersionName='15' platformBuildVersionCode='35' compileSdkVersion='35' compileSdkVersionCodename='15'
+sdkVersion:'26'
+targetSdkVersion:'35'
+native-code: 'arm64-v8a' 'armeabi-v7a' 'x86' 'x86_64'
+zipalign -c -P 16 4 lulus. Animasi 2,7 detik lulus, layar dapat diketuk untuk melewatinya.
+5 sizes, lobby, all 23 modes, 32 skills, 20 gear entries, 23 controls, disabled states, touchscreen bounds and spacing OK
+Rudal 3 entri sesuai
+Hunter Sense 1 entri sesuai
+spy hunt 1 entri sesuai
+team deathmatch 1 entri sesuai
+EMP 10 entri sesuai
+xxxxx Tidak ditemukan. Coba istilah lain.
+92 descriptions, section anchors, 5 embedded images, checklist and search/reset OK
+0d17a4c1738814e91a9a4eda17f63e00a93cfece45236c434fca45b6a60a56c8  Pijar-Arena-12.2.apk
+c11468f8e1f9f88006b57bc82850718c9fb4d6317b1443e34c3f3627c14f1675  Pijar-Arena-12.2-Panduan.html
+81d1dccb4a3522f4ca514bef7d55cb7602ccd2d96095f9ece1eed44585ed1c78  Pijar-Arena-12.2-Intro.mp4
+
+Uji model LiteRT. Skor model bukan persentase akurasi pengenalan. Contoh dari satu subjek uji.
+INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+camera 0x1 hits 1 person score [0.96484375]
+camera 0x2 hits 1 person score [0.9609375]
+camera 0x4 hits 1 person score [0.94140625]
+camera 90x1 hits 1 person score [0.96484375]
+camera 90x2 hits 1 person score [0.9609375]
+camera 90x4 hits 1 person score [0.9375]
+camera 180x1 hits 1 person score [0.9609375]
+camera 180x2 hits 1 person score [0.9609375]
+camera 180x4 hits 1 person score [0.9453125]
+camera 270x1 hits 1 person score [0.96484375]
+camera 270x2 hits 1 person score [0.96484375]
+camera 270x4 hits 1 person score [0.9453125]
+camera empty hits 0 person score []
+Synthetic small, centered subject / 28 crops, single source image, uniform background
+On reticle at 1x = 9; with optional 2x second pass = 20
+Detector only, ideal second-pass availability. No field identification or motion measurement.
+
+Hasil uji basis data dan jaringan lokal. Semua kunci TLS pengujian lokal bersifat sementara.
+Pijar: SQL schema, push/pull, room isolation, expiry, cursor, invalid request and UI syntax passed
+NV21, 1x/2x/4x central crop, all rotations, aspect transforms, class gate, out-of-reticle and confidence filters OK
+Sixteen QR samples, including all rotations, OK
+Clipped sky with zero, one or two foreground lights OK
+288 synthetic optical IDs, brightness, rotation, zoom, multiple reflections and timing OK
+1632 verified synthetic pulses OK. Delayed, missing and duplicate confirmations, glare, bystanders, crossings and wrong sender tests OK.
+2592 daylight geometry cases passed; missing, crowded, delayed, ambiguous, stale, compass drift, gates + consent cleanup OK
+Field 12.2 OK: stale fixes, line-up ambiguity, weak compass, interpolation across grid edge, three frames, edge bystander retained, portrait/landscape FOV
+54 grenade/thrower combinations, allies, smoke, 4 skills, KO cleanup and immunity OK
+23 independent HUD controls, normalized bounds, profiles, synthetic walking, smoke, timed awards in three modes OK
+Six modes, 8 abilities, revive, assist, evasive movement, anti-camp, stamina, statistics and wire format OK
+11.0 objectives, skills, classes, movement, events, items, series and pause OK
+12.0 calibration, GPS tracks, 6 outdoor modes, objectives, respawn, zone, drops, 5 skills and ally immunity OK
+Aim check: duel, crowd veto, wrong target/code, confirm, reject, timeout, late answer, roster, missing GPS, team and rules reset OK
+Lobby preview, guest lock, 23 guides, 32 skill mappings, equip, readiness lock and restricted gear OK
+Six simulated phones, daylight, alignment, map and skill OK for Capture the Flag
+Six simulated phones, daylight, alignment, map and skill OK for Domination
+Six simulated phones, daylight, alignment, map and skill OK for VIP Escort
+Six simulated phones, daylight, alignment, map and skill OK for Scavenger
+Six simulated phones, daylight, alignment, map and skill OK for Extraction
+Six simulated phones, daylight, alignment, map and skill OK for Spy Hunt
+Daylight aim prompt: only P2 received P1 request, acknowledgement returned before round, no flash or damage OK
+Daylight, 3 simulated phones, no LEDs: calibration, ready, start, TDM enemy P2, ally P3, grid loss OK
+Three simulated phones: calibration, camera pulse, host receipt, P2 hit, P3 friendly-fire protection OK
+All training items + outgoing and incoming effects + HUD OK
+Six client UIs from calibration through results OK for Zombie Infection
+Six client UIs from calibration through results OK for Protect the VIP
+Six client UIs from calibration through results OK for Battle Royale
+Six client UIs from calibration through results OK for Gun Game
+Six client UIs from calibration through results OK for Bounty Hunter
+Six client UIs from calibration through results OK for Hide & Hunt
+Six client UIs, pause, results OK for Hot Potato
+Six client UIs, pause, results OK for King of the Hill
+Six client UIs, pause, results OK for Estafet Pijar
+Six client UIs, pause, results OK for Traitor
+Six client UIs, pause, results OK for Juggernaut
+Six client UIs, pause, results OK for Assassin
+Six client UIs, pause, results OK for Death Confirmed
+Six client UIs, pause, results OK for Survival Horror
+Six activity state machines OK for Klasik
+Six activity state machines OK for Team Deathmatch
+Six activity state machines OK for Free for All
+Generating 2,048 bit RSA key pair and self-signed certificate (SHA384withRSA) with a validity of 2 days
+	for: CN=localhost
+Uji online passed via WSS loopback: join, 2 clients, first probe lost, aim acknowledgement, shot and score, 80 HP
+Three clients over local WSS: new daylight protocol, 3-way GPS exchange, ally blocked, enemy HP synchronized
+WSS: hostname verification, fallback, fragmented frames, ping/pong, reconnection of both peers, optical receipts and scoring OK
+Two isolated TLS relays: backup join, aim receipt, active primary lost and calibration via alternate route OK
+TLS MQTT loopback: pause, reset, new settings, six classes, tactical item, skill and relay OK
+TLS MQTT loopback: six clients, calibration, sync, shots, rocket, walking, EMP and stamina OK
+Certificate was added to keystore
+Membuat ruang uji
+Menyambungkan pemain kedua
+Memeriksa balasan admin
+Menguji konfirmasi bidikan
+Menguji tembakan dan skor
+Menguji sambung ulang
+OK
+Admin  •  Pribadi / 40105
+Tamu  •  Pribadi / 40105
+Waktu bolak-balik  •  29 ms
+
+Dua koneksi di HP ini berhasil masuk satu ruang. Keduanya mencatat 10 poin dan 80 HP tersisa pada admin. Pemain kedua tersambung kembali dengan skor yang sama. Balasan uji bidik diterima.
+Private relay loopback, ping, shared alignment and lobby transfer with key rotation OK
+3 modes: friendly protection, rockets, shield, dodge, disconnect, healing, cooldown, KO and room settings OK
+3 TCP peers agree on light rule, denied friendly fire, missile target and escape
+All ten meshes and 3030 reload and 3030 inspection poses OK
+Three modes, administrative bounds, stale readiness, targets, KO, elimination, skills, time, replay and draws OK
+Six TCP clients, Free for All late join, individual hit, final life and smoke OK
+Six TCP clients, Team Deathmatch late join, individual hit, final life and smoke OK
+Pistol              1120 ms   55.6 DPS  100% 16.00  80% 14.87  60% 12.46
+Revolver            1130 ms   51.2 DPS  100% 18.00  80% 14.68  60% 12.04
+Karabin             1140 ms   55.4 DPS  100% 17.00  80% 14.88  60% 12.48
+Senapan tuas        1080 ms   44.9 DPS  100% 18.00  80% 15.71  60% 12.63
+Laras kembar         990 ms   49.3 DPS  100% 19.00  80% 15.59  60% 12.49
+Submesin            1188 ms   54.1 DPS  100% 18.00  80% 13.95  60% 11.92
+Senapan bidik       1130 ms   50.0 DPS  100% 18.00  80% 15.15  60% 12.08
+Senapan otomatis    1160 ms   56.7 DPS  100% 16.00  80% 14.28  60% 11.96
+Senapan pompa       1060 ms   55.9 DPS  100% 19.00  80% 14.95  60% 12.29
+Senapan mesin       1190 ms   57.9 DPS  100% 17.00  80% 14.08  60% 11.67
+Admin lock, skills, cooldown, EMP, piercing grenade and regen OK
+Room owner rules and skill effects agree on two sockets
+Gear limits, fuse timer, shield deflection, smoke interference, healing, score and rematch OK
+Two live sockets agree on grenade, HP, medkit and smoke events
+All ten kits, locked selection, rates, damage, reload and close/precision hit filters OK
+Start gate, misses, fire limits, reload, HP, shield, score, time limit and replay OK
+6 TCP clients: two-way trial acknowledgement, refusal and untouched lobby OK
+6 players joined and saw the same first hit
+Last opponent leaves -> lobby OK
+2 TCP clients: two-way trial acknowledgement, refusal and untouched lobby OK
+2 players joined and saw the same first hit
+All devices confirm same game results after 60s, 620 points
+Rematch all players ready to re-enter OK
+TCP checked Pistol vs Revolver
+TCP checked Karabin vs Senapan tuas
+TCP checked Laras kembar vs Submesin
+TCP checked Senapan bidik vs Senapan otomatis
+TCP checked Senapan pompa vs Senapan mesin

@@ -1,0 +1,41 @@
+name: Uji Pijar Arena
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  uji:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Siapkan Redis lokal dan font simulasi
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends redis-server fonts-dejavu-core
+      - name: Aturan, bidikan dan multiplayer lokal
+        run: bash test.sh
+      - name: Tampilan dan panduan
+        run: |
+          bash test-hud.sh
+          python3 tests/panduan.py
+          python3 tests/checkguide.py
+      - name: Server WebSocket dengan Redis sementara
+        run: |
+          npm ci --ignore-scripts --prefix server/vercel
+          bash test-vercel.sh

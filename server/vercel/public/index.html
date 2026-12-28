@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#081320"><meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="pijar.svg"><link rel="stylesheet" href="ping.css">
+<title>Uji Server • Pijar Arena</title>
+</head>
+<body>
+<header><div><img src="pijar.svg" width="42" height="42" alt="">PIJAR ARENA</div><span>SERVER &nbsp;/&nbsp; 12.5</span></header>
+<main>
+<section>
+<div class="tag">MULTIPLAYER &nbsp; / &nbsp; <b id="region">•••</b></div>
+<h1>Seberapa cepat<br>balasan <em>teman?</em></h1>
+<p>Buka halaman ini lewat jaringan yang akan dipakai bermain. Tes ini menghubungkan dua pemain simulasi dalam satu peramban.</p>
+<div class="address"><span id="domain">Alamat server</span><button id="copy">Salin</button></div>
+<p class="note" id="setup" role="status">Memeriksa konfigurasi…</p>
+<form autocomplete="off">
+<label for="key">Kunci grup game</label>
+<input id="key" type="password" placeholder="PIJAR_KEY" minlength="12" maxlength="64" pattern="[a-zA-Z0-9_\-]{12,64}" required autocomplete="off" autocapitalize="off" spellcheck="false">
+<small>Masukkan hanya di domain server milikmu. Jangan gunakan kata sandi Redis. Kunci tidak disimpan oleh halaman ini.</small>
+<button id="start" type="submit" disabled>Uji 12 kali &nbsp; →</button>
+</form>
+</section>
+<section class="board">
+<div class="heading"><div class="tag">PING BOLAK-BALIK</div><span id="progress">0 / 12</span></div>
+<div class="readout"><strong id="median">—</strong> ms <small>median</small></div>
+<div id="chart" aria-label="Grafik durasi setiap balasan"><div class="target">60 ms</div></div>
+<div class="stats"><div>Di bawah 60 ms<b id="fast">—</b></div><div>Ping tertinggi<b id="max">—</b></div></div>
+<p id="result" aria-live="polite">Setelah tes, periksa lagi di HP tamu melalui Kalibrasi. Koneksi antardua HP bisa berbeda.</p>
+</section>
+</main>
+<footer><strong>Di semua HP</strong> &nbsp; Buka Online → Server → Vercel. Masukkan domain di atas dan kunci yang sama, pilih Simpan, lalu Uji online.</footer>
+<script src="ping.js"></script>
+</body></html>

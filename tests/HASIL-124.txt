@@ -1,0 +1,25 @@
+Pijar Arena 12.4   /   27 Desember 2026
+Paket id.pijar.game, kode 18, minimum 26, target 36
+
+Uji perangkat lunak selesai. Tidak ada uji pada dua HP fisik, Wi-Fi lapangan, GPS aktual, kamera aktual atau jaringan seluler POCO X3 NFC. Uji ini tidak membuktikan akurasi identitas pemain atau waktu respons di lapangan.
+
+1. bash test.sh dan bash test-hud.sh
+Lulus, termasuk 2.592 kasus geometri siang, deteksi sintetis, penolakan bidikan rancu, kawan, perlindungan pelempar, uji pesan prioritas, enam klien, sinkronisasi hasil dan main ulang. Lima ukuran layar diuji melalui simulasi. Uji UI mencakup 23 mode, 32 skill, 20 perlengkapan dan 23 kontrol.
+
+2. Koneksi publik
+Dua klien Java pada satu mesin memakai jaringan internet sebenarnya, mencoba pilihan Otomatis dan masuk melalui Pijar HTTPS. Jalur lain tidak dapat diakses di jaringan uji. Balasan bidikan, 10 poin, 80 HP dan sambung ulang terverifikasi. Waktu pulang-pergi tes koneksi 1.193 ms. Tiga klien Team Deathmatch dengan posisi sintetis berhasil masuk, menerima posisi serta hasil yang sama, teman 100 HP dan lawan 80 HP. Uji kalibrasi 945 ms.
+Dalam uji jalur gabungan, satu klien lokal memakai loopback dalam mesin yang sama. Setelah koneksi lokal diputus, klien mendapatkan kembali slot melalui HTTPS publik. Angka loopback tidak dapat dipakai untuk memprediksi ping Wi-Fi.
+
+3. PingRun.java, dua klien Java, pertandingan aktif, HTTPS publik
+Tiga sesi terpisah per versi. Setiap sesi memuat 12 sampel SYNC/PONG. Semua 36 sampel per versi disertakan tanpa membuang sampel pemanasan. Jaringan uji dapat berubah di antara sesi. Waktu awal pembuatan ruang tidak dimasukkan.
+12.3  median per sesi 857,5 / 928 / 926,5 ms. Gabungan median 892,5 ms, rerata 952,7 ms, rentang 673–1.606 ms.
+12.4  median per sesi 873,5 / 1.047 / 949 ms. Gabungan median 970,5 ms, rerata 959,6 ms, rentang 638–1.310 ms.
+Median terukur lebih tinggi pada 12.4. Penurunan ping HTTPS belum terbukti. Bila respons lambat gunakan satu hotspot dan pilih Wi-Fi lokal. Hosting web unduhan tidak menentukan rute permainan.
+
+4. Panduan
+python3 tests/panduan.py dan python3 tests/checkguide.py. Lulus navigasi bab, pencarian 92 entri, filter, buka dan tutup hasil serta daftar periksa.
+
+5. Paket
+APK ditandatangani, diperiksa dengan apksigner dan zipalign. Bundle diperiksa dengan bundletool. APK yang diunduh kembali dari situs publik cocok byte demi byte.
+APK SHA-256 e9217a10ce166fdbd4e1a9fedc846dbc3a5cfe110684056cb25ac3c2f8421b64
+Sertifikat APK SHA-256 1e4a66592d557ec4f1ccc86e4a2b7b48c4433f6a68569a8ba6ac45c196e4aefc
