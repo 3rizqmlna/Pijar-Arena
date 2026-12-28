@@ -1,6 +1,6 @@
 # Pijar HTTPS · SANSGAME STATION
 
-Jalur bawaan Pijar Arena 13.0 sudah tersedia di [halaman uji](https://pijar-lintas-4c55.workspace-tt-5801.chatgpt.site). Tidak perlu memasang server untuk bermain.
+Jalur bawaan Pijar Arena 13.1 sudah tersedia di [halaman uji](https://pijar-lintas-4c55.workspace-tt-5801.chatgpt.site). Tidak perlu memasang server untuk bermain.
 
 ## Menjalankan salinan sendiri
 

@@ -53,7 +53,7 @@ npm ci --ignore-scripts --prefix server/vercel
 bash test-vercel.sh
 ```
 
-Skrip tes menjalankan Redis sendiri di loopback. Konfigurasi produksi tidak diperlukan. Jika mengubah protokol, periksa jalur lokal dan online serta jelaskan apakah semua pemain perlu memperbarui APK bersamaan. Untuk perubahan kamera atau GPS, pisahkan hasil simulasi dari uji HP di lapangan. [Daftar uji lapangan](PANDUAN.md#uji-kesiapan-130)
+Skrip tes menjalankan Redis sendiri di loopback. Konfigurasi produksi tidak diperlukan. Jika mengubah protokol, periksa jalur lokal dan online serta jelaskan apakah semua pemain perlu memperbarui APK bersamaan. Untuk perubahan kamera atau GPS, pisahkan hasil simulasi dari uji HP di lapangan. [Daftar uji lapangan](PANDUAN.md#uji-kesiapan-131)
 
 ## Menguji zona GPS dan tampilan AR
 

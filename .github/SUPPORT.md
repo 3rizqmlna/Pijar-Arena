@@ -1,6 +1,6 @@
 # Bantuan Pijar Arena
 
-[Unduh APK 13.0](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.0/Pijar-Arena-13.0.apk) · [Rilis terbaru](https://github.com/3rizqmlna/Pijar-Arena/releases/latest) · [Panduan bermain](../PANDUAN.md#main-cepat)
+[Unduh APK 13.1](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.1/Pijar-Arena-13.1.apk) · [Rilis terbaru](https://github.com/3rizqmlna/Pijar-Arena/releases/latest) · [Panduan bermain](../PANDUAN.md#main-cepat)
 
 ## Sebelum pertandingan
 
@@ -13,7 +13,7 @@ Gunakan APK dari rilis yang sama di semua HP. Satu pemain membuat ruang dan semu
 | QR tidak membuka ruang | QR di README membuka halaman unduhan. Minta admin memilih **+ Undang** di lobi, lalu pilih **Pindai QR teman** pada HP lain. |
 | Ruang tidak tersedia | Pastikan admin masih di lobi. Samakan pilihan jaringan. Dalam mode online, jalankan **Uji online**, buat undangan baru setelah mengganti server dan periksa sambungan internet. |
 | Kamera gelap atau bidikan tertahan | Tutup aplikasi lain yang memakai kamera, periksa izinnya, lalu buka **Coba kamera**. Minta satu pemain berdiri di tengah bidikan dan jalankan **Kalibrasi → Uji bidik**. |
-| Batas zona AR tidak muncul | APK rilis v13.0 belum memuat perubahan dari PR #1. Jika memakai versi pengembangan, periksa [syarat GPS dan sensor](../docs/pijar-ground-ar.md). |
+| Batas zona AR tidak muncul | Pastikan semua HP memakai APK 13.1. Pilih **Siang + GPS**, tunggu posisi stabil, dan arahkan kamera sedikit ke bawah saat berdiri diam. Periksa [syarat GPS dan sensor](../docs/pijar-ground-ar.md). |
 
 [Langkah pemecahan masalah lainnya](../PANDUAN.md#jika-ada-kendala) · [Privasi dan izin aplikasi](../PANDUAN.md#batas-deteksi-dan-privasi)
 

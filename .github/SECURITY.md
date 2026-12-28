@@ -11,6 +11,6 @@ Untuk laporan privat, sertakan versi APK atau commit, versi Android, dampak yang
 
 ## Menentukan versi yang terdampak
 
-Sebutkan apakah aplikasi berasal dari [GitHub Releases](https://github.com/3rizqmlna/Pijar-Arena/releases) atau dibuat dari kode sumber. Dua build dengan label 13.0 bisa memiliki perilaku berbeda setelah pembaruan di cabang `main`.
+Sebutkan apakah aplikasi berasal dari [GitHub Releases](https://github.com/3rizqmlna/Pijar-Arena/releases) atau dibuat dari kode sumber. Untuk APK rilis, sertakan nomor versinya. Untuk build sendiri, sertakan commit yang digunakan.
 
 Untuk masalah permainan biasa seperti kegagalan koneksi, baca [Bantuan](SUPPORT.md).

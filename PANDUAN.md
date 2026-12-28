@@ -1,17 +1,23 @@
-# Panduan Pijar Arena 13.0
+# Panduan Pijar Arena 13.1
 
-[Beranda](README.md) · [Unduh APK Android](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.0/Pijar-Arena-13.0.apk) · [Panduan offline](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.0/Pijar-Arena-13.0-Panduan.html)
+[Beranda](README.md) · [Unduh APK Android](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.1/Pijar-Arena-13.1.apk) · [Panduan offline](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.1/Pijar-Arena-13.1-Panduan.html)
 
-Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu memakai versi 13.0 dan undangan baru. Tidak perlu kartu, seragam, pemilihan nomor sasaran atau pendaftaran wajah. Preset kontrol PA10 dan PA11 masih dapat digunakan.
+Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu memakai versi 13.1 dan undangan baru. Tidak perlu kartu, seragam, pemilihan nomor sasaran atau pendaftaran wajah. Preset kontrol PA10 dan PA11 masih dapat digunakan.
 
-> **Cek asal APK.** Panduan ini membahas [rilis v13.0](https://github.com/3rizqmlna/Pijar-Arena/releases/tag/v13.0). Kode di `main` juga memuat [animasi lempar, zona GPS, dan batas AR](docs/pijar-ground-ar.md) dari [PR #1](https://github.com/3rizqmlna/Pijar-Arena/pull/1). Fitur ini belum ada di APK rilis tersebut. Pastikan seluruh pemain memakai build yang sama.
+> **Pembaruan 13.1.** Pasang [APK resmi](https://github.com/3rizqmlna/Pijar-Arena/releases/tag/v13.1) di semua HP dan buat ruang baru. Versi 13.0 belum mengenali pesan zona GPS dan batas AR.
 
 ## Mulai dari sini
 
 - **Pemain baru** · [Main cepat](#main-cepat) · [Kalibrasi](#kalibrasi-sebelum-mulai) · [Bantuan](#jika-ada-kendala)
 - **Admin ruang** · [Mengatur permainan](#mengatur-permainan) · [Mode dan skor](#mode-dan-skor) · [Skill dan perlengkapan](#skill-dan-perlengkapan)
-- **Di lapangan** · [Uji kesiapan](#uji-kesiapan-130) · [Bidikan otomatis](#bidikan-otomatis) · [Batas deteksi dan privasi](#batas-deteksi-dan-privasi)
-- **Pengembang** · [Kontribusi](CONTRIBUTING.md) · [Membangun dari kode sumber](#membangun-dari-kode-sumber) · [Hasil uji](tests/HASIL-130.txt)
+- **Di lapangan** · [Uji kesiapan](#uji-kesiapan-131) · [Bidikan otomatis](#bidikan-otomatis) · [Batas deteksi dan privasi](#batas-deteksi-dan-privasi)
+- **Pengembang** · [Kontribusi](CONTRIBUTING.md) · [Membangun dari kode sumber](#membangun-dari-kode-sumber) · [Hasil uji](tests/HASIL-131.txt)
+
+## Perubahan 13.1
+
+- [Kontribusi UHHU00](https://github.com/3rizqmlna/Pijar-Arena/pull/1) menambahkan animasi lempar, zona GPS, radar hitung mundur dan garis batas AR di kamera.
+- Saat berdiri diam, arahkan kamera sedikit ke bawah. Merah berarti berada di dalam zona lawan, hijau berarti di luar, dan kuning menandai zona sendiri. Gunakan radar bila garis keluar dari bidang pandang.
+- [Aturan dan keterbatasan AR](docs/pijar-ground-ar.md) · [Hasil uji 13.1](tests/HASIL-131.txt)
 
 ## Perubahan 13.0
 
@@ -50,7 +56,7 @@ Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu
 - Saat tubuh kecil di tengah belum terdeteksi, kamera dapat memeriksa ulang potongan tengah 2×. Pemeriksaan tambahan berjalan jika pemrosesan pertama cukup cepat, mode hemat mati, dan pembesaran awal 1×. Tubuh di tepi tetap dihitung.
 - Mode Siang + GPS memakai waktu bingkai kamera untuk menimbang sampel kompas serta interpolasi posisi. Posisi penembak atau calon sasaran lebih dari 2,25 detik menahan kunci. Arah yang berimpitan dan kompas yang tidak stabil juga menunda tembakan. Deteksi dari potongan tambahan perlu tiga hasil yang konsisten.
 
-## Uji kesiapan 13.0
+## Uji kesiapan 13.1
 
 1. Untuk percobaan pertama, pilih **Wi-Fi lokal** di kedua HP. Pakai hotspot pribadi admin. Admin memilih **Buat ruang lokal → + Undang**. Teman memilih **Pindai QR teman**. Gunakan **Solo → Free for All**, 3 menit, 3 nyawa, skill nonaktif.
 2. Di lobi, buka **Kalibrasi** lalu arahkan kamera ke satu teman. Ketuk **Uji bidik P2** setelah nomor pemain terlihat. Teman boleh tetap di lobi atau di Kalibrasi. Jika pengaturan masih terbuka, tutup dulu dan ulangi. Uji ini opsional dan tidak memakai peluru, nyawa, skor atau statistik.
@@ -71,7 +77,7 @@ Ruang baru memakai **Siang**. Tidak ada kedipan senter selama pengenalan. Admin 
 
 ## Main cepat
 
-1. Pasang **[Pijar-Arena-13.0.apk](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.0/Pijar-Arena-13.0.apk)** di setiap HP. Buka **Coba kamera**, izinkan kamera belakang dan coba bidik tubuh teman yang setuju bermain.
+1. Pasang **[Pijar-Arena-13.1.apk](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.1/Pijar-Arena-13.1.apk)** di setiap HP. Buka **Coba kamera**, izinkan kamera belakang dan coba bidik tubuh teman yang setuju bermain.
 2. Untuk bermain di lapangan, pilih **Wi-Fi lokal** di semua HP dan gunakan satu hotspot pribadi. Admin membuat ruang lalu memilih **+ Undang** di kanan atas lobi. Teman menekan **Pindai QR teman** dan memindai layar admin. Untuk masuk manual gunakan IP dan PIN 4 digit.
 3. Jika memilih internet, pilih **Online → Server → Otomatis** di tiap HP. Gunakan **Uji online** pada jaringan yang ingin dipakai. Setelah berhasil, admin mengetuk **Buat ruang online → + Undang**. Teman memilih **Gabung dengan QR** atau mengetik kode 16 karakter. Jangan memakai kode lama. Bila koneksi gagal, coba pilihan server lain atau jalur lokal.
 4. Admin membuka **Mode & aturan**. Pilih **Tim**, **Solo**, **Spesial**, **Lapangan** atau **Baru**, lalu nama mode. Ketuk **Cara main** untuk membaca aturan. Sesuaikan tab lain bila perlu, lalu tekan **Terapkan**. Perubahan pengaturan membatalkan status siap. Semua pemain bisa mengetuk **Cara main** di lobi.
@@ -323,9 +329,9 @@ Sakelar **Skill pemain** tersedia lewat **Mode & aturan → Ronde** di HP admin.
 | Gelap | Menutup tampilan kamera dan mencegah tembakan semua lawan yang rentan selama 1,8 detik. Kontrol bertahan tetap terlihat. Jeda 30 detik. |
 | Macet | Bidik satu lawan untuk mengunci tembakannya selama 3 detik. Ia masih bisa memakai alat dan isi ulang. Jeda 22 detik. |
 | Pasok | Mengembalikan satu alat terpakai dengan urutan prioritas bom, asap, tameng lalu medis. Jeda 30 detik. |
-| Redam | Membatalkan seluruh bom dan rudal yang sedang menuju tim. Di Free for All, hanya melindungi diri sendiri. Jeda 20 detik. |
+| Redam | Membatalkan bom dan rudal yang sedang menuju tim. Di mode GPS, Redam juga membatalkan zona bom lawan yang mencakup posisimu. Di Free for All, hanya melindungi diri sendiri. Jeda 20 detik. |
 | Ghost | Hilang dari kuncian baru hingga 3 detik atau sampai menyerang. Serangan tertunda yang sudah masuk tetap berlaku. Jeda 24 detik. |
-| Reflect | Pantulkan 30% kerusakan selama 4 detik. Pantulan menyisakan minimal 1 HP bagi penyerang. Jeda 24 detik. |
+| Reflect | Pantulkan 30% kerusakan selama 4 detik, kecuali dari Bom, EMP, dan Tembus. Pantulan menyisakan minimal 1 HP bagi penyerang. Jeda 24 detik. |
 | EMP Wave | Blokir aktivasi skill lawan yang rentan selama 4 detik. Jeda 32 detik. |
 | Last Stand | Sekali per ronde, bertahan dengan 1 HP saat seharusnya gugur. Otomatis. |
 | Vampire | Selama 5 detik, pulihkan sekitar 25% kerusakan yang diberikan. Jeda 24 detik. |
@@ -361,9 +367,9 @@ Pada mode biasa ada empat tombol item di sisi yang berlawanan dengan tombol temb
 | 4 | Medis | Memulihkan hingga 40 HP seketika. |
 | 4 | Regenerasi | Memulihkan 10 HP per detik selama 6 detik, sampai HP penuh. Berhenti jika HP tim habis. |
 
-**APK rilis v13.0.** Arahkan titik tengah ke badan lawan sebelum mengetuk bom atau asap. Ketiga jenis bom memberi waktu 1,45 detik untuk bereaksi. Satu sasaran hanya dapat menerima satu ancaman bom pada satu waktu. Asap tidak membatalkan bom yang telah dilempar. Bom tidak memakai koordinat GPS atau perhitungan jarak nyata. Di Klasik semua item berlaku untuk tim. Di Team Deathmatch dan Free for All, bom dan asap berlaku pada lawan yang terkunci, sedangkan tameng, medis dan regenerasi berlaku untuk pemakai.
+**Tanpa GPS.** Bidik lawan sebelum memakai Bom, EMP, Tembus, atau Asap. Ketiga jenis bom berlaku pada sasaran terkunci dengan jeda 1,45 detik. Asap tidak membatalkan bom yang sudah dilempar. Di Klasik, HP tim dipakai bersama.
 
-**Versi pengembangan setelah PR #1.** Di pertandingan dengan GPS, posisi sasaran saat lemparan diterima admin menjadi pusat zona tetap. Bom, EMP, dan Tembus memiliki radius 5 m dan jeda 5 detik. Pelempar dan rekan satu tim tidak terkena ledakan. Di Klasik, HP tim tetap dipakai bersama. Tanpa GPS, bom tetap memakai sasaran terkunci dan jeda 1,45 detik. Ketiga jenis bom tidak dipantulkan oleh Reflect dalam versi pengembangan ini. [Simulasi zona](README.md#pratinjau-zona-ar) · [Panduan AR](docs/pijar-ground-ar.md)
+**Siang + GPS.** Di pertandingan dengan GPS, posisi sasaran saat lemparan diterima admin menjadi pusat zona tetap. Bom, EMP, dan Tembus memiliki radius 5 m dan jeda 5 detik. Pelempar dan rekan satu tim tidak terkena ledakan. Di Klasik, HP tim tetap dipakai bersama. Reflect tidak memantulkan ketiga jenis bom ini. [Simulasi zona](README.md#pratinjau-zona-ar) · [Panduan AR](docs/pijar-ground-ar.md)
 
 **Latihan sendiri** dapat diakses lewat **Coba kamera**. Tombol **Skill & item** juga tersedia di sini. Bom, EMP, Tembus, asap, Gelap, Macet, dan Rudal ditujukan ke target latihan virtual. HP target dan HP kamu ditampilkan terpisah. Saat target kalah, HP target kembali ke 100. Untuk melatih pertahanan, ketuk **Uji rudal**. Ini memulai serangan dari lawan virtual yang bisa kamu hindari atau tangkis dengan Tameng atau Redam. Item pulih setelah 6 detik dan skill aktif setelah 6,5 detik. Beberapa skill baru hanya menampilkan simulasi dalam latihan. Uji efek antarpemain dalam pertandingan bersama teman.
 
@@ -447,12 +453,12 @@ Khusus mode Senter, setiap HP melaporkan giliran saat kamera menerima perintah m
 - **Masalah DNS atau jaringan** — Nama server tidak ditemukan atau koneksi ke alamat server gagal. Coba data seluler atau Wi-Fi lain. Jika sekolah atau penyedia jaringan membatasi port, admin dapat mencoba Eclipse yang menyediakan opsi koneksi melalui port 443.
 - **TLS atau sertifikat** — Cek tanggal dan jam otomatis. Pilih server lain bila tetap gagal.
 - **Ruang tidak ditemukan** — Sambungan ke server sudah terbentuk. Pastikan admin masih di lobi. Pindai ulang QR undangan terbaru, terutama setelah berganti server.
-- **Tidak bisa masuk** — Pastikan semua HP memakai versi 13.0 dengan pilihan koneksi yang sama. Jika Online tidak tersambung, periksa internet dan kode atau ganti ke Wi-Fi lokal. Di mode lokal, hubungkan semua HP ke satu jaringan. Wi-Fi tamu dapat memisahkan perangkat. Coba hotspot pribadi. Jika ada lebih dari satu IP, ketuk alamat di HP pembuat ruang untuk menggantinya, lalu pindai lagi.
+- **Tidak bisa masuk** — Pastikan semua HP memakai versi 13.1 dengan pilihan koneksi yang sama. Jika Online tidak tersambung, periksa internet dan kode atau ganti ke Wi-Fi lokal. Di mode lokal, hubungkan semua HP ke satu jaringan. Wi-Fi tamu dapat memisahkan perangkat. Coba hotspot pribadi. Jika ada lebih dari satu IP, ketuk alamat di HP pembuat ruang untuk menggantinya, lalu pindai lagi.
 - **Model 3D tidak muncul** — Periksa di latihan dengan scope 1×. Jika lapisan OpenGL ES 2.0 gagal, game memakai gambar senjata sederhana.
 - **Kamera belum siap** — Tutup aplikasi lain yang memakai kamera. Periksa izin kamera dan akses kamera di pengaturan Android. Pilih **Coba kamera** terlebih dahulu.
 - **Sulit terkunci** — Perlihatkan sebagian besar tubuh, hindari cahaya terang di belakang lawan, tahan kamera sejenak, lalu ubah jarak. Sisi tubuh yang terpotong, gerakan cepat atau HP yang panas dapat menurunkan keakuratan.
 - **Teman keluar** — Jika tidak ada lawan yang tersambung, pertandingan kembali ke ruang tunggu. Jika pembuat keluar, buat ruang baru.
-- **Pemasangan** — Paket memakai ID id.pijar.game dan kode versi 20 (13.0). APK yang dibagikan menggunakan penanda tangan yang sama dengan Pijar Arena 12.5. APK yang dibangun sendiri memakai kunci baru kecuali kunci lama disediakan secara terpisah.
+- **Pemasangan** — Paket memakai ID id.pijar.game dan kode versi 21 (13.1). APK yang dibagikan menggunakan penanda tangan yang sama dengan Pijar Arena 13.0. APK yang dibangun sendiri memakai kunci baru kecuali kunci lama disediakan secara terpisah.
 
 ## Membangun dari kode sumber
 
@@ -471,7 +477,7 @@ python3 tests/panduan.py
 python3 tests/checkguide.py
 ```
 
-Hasil ada di tmp/Pijar-Arena-13.0.apk. Build pertama membuat kunci lokal di local-keys. Simpan direktori itu secara pribadi agar pembaruan berikutnya bisa ditandatangani dengan kunci yang sama. Jangan memasukkannya dalam distribusi. Arsip ini tidak memuat kunci penandatangan APK yang dibagikan.
+Hasil ada di tmp/Pijar-Arena-13.1.apk. Build pertama membuat kunci lokal di local-keys. Simpan direktori itu secara pribadi agar pembaruan berikutnya bisa ditandatangani dengan kunci yang sama. Jangan memasukkannya dalam distribusi. Arsip ini tidak memuat kunci penandatangan APK yang dibagikan.
 
 tests/verify_activity.py memeriksa alur lobi, pembatasan admin, pilihan terkunci dan pratinjau. test-hud.sh memeriksa batas sentuh dan tumpang tindih di lima ukuran layar menggunakan simulasi Java AWT. tests/TwelveTest.java memeriksa kalibrasi, mode lapangan, skill, zona, perlindungan tim dan peta. test-relay.sh menjalankan perantara pribadi sementara untuk mengetes koneksi ulang dan alih lobi. tests/TenTest.java meliputi enam mode tambahan, delapan skill baru, revive, stamina, elak, assist, anti-camping dan statistik. tests/ElevenTest.java memeriksa delapan mode versi 11, skill, class, alat, pergerakan, event, jeda bersama dan seri. Simulasi klien mencakup seluruh 23 mode. test.sh memeriksa gambar NV21 untuk deteksi tubuh, QR online dan lokal, 288 skenario identitas cahaya sintetis, langit terang pada tepi bingkai, 23 kontrol, gerakan langkah sintetis dan bonus per periode, sinkronisasi, penolakan sampel lama, mekanisme pertarungan dan jaringan lokal. Uji tambahan memeriksa 54 kombinasi pelempar dan jenis bom di tiga mode. tests/verify_activity.py mengekstrak fungsi dari MainActivity dengan pengganti komponen Android untuk menguji latihan, status enam pemain, skill dan perubahan tampilan di JVM. test-online.sh dijalankan otomatis dengan broker TLS sementara di loopback. Tes mencakup 6 klien, pembuatan dan akses ruang, aturan, sinkronisasi, tembakan, rudal, bonus langkah, perubahan aturan, jeda, pembatalan dan operan Estafet. Data uji cahaya dan badan disimulasikan. Uji belum mencakup internet publik atau kinerja sensor di HP fisik seperti POCO X3 NFC.
 
