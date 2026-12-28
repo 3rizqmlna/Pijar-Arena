@@ -14,6 +14,7 @@ public final class EffectsTest {
             for(int type=0;type<3;type++)for(int who=0;who<6;who++){
                 Room.Match m=game(mode,5,true);m.bomb[who]=type;
                 int them=who^1;
+                m.mirror[m.slot(them)]=8000;m.mirrorOwner[m.slot(them)]=them;
                 m.command(who,"USE 0 "+who,3200);m.command(who,"USE 1 "+who,3300);
                 if(mode!=2){int ally=(who+2)%6;m.command(who,"USE 0 "+ally,3400);m.command(who,"USE 1 "+ally,3500);}
                 ensure(m.bag[who]==15);m.command(who,"USE 0 "+them,3600);m.cycle(5060);
@@ -25,6 +26,10 @@ public final class EffectsTest {
             for(int j=0;j<6;j++)ensure((m.blind[m.slot(j)]>3200)==Room.enemy(mode,0,j));
             m.command(1,"SHOT 0",3600);m.command(1,"USE 0 0",3700);ensure(m.hp[0]==100&&m.fuse[0]==0);
             m.command(1,"CAST",3800);ensure(m.blind[1]==0);m.command(1,"SHOT 0",4000);ensure(m.hp[0]==80);
+            m=game(mode,5,true);
+            m.mirror[1]=8000;m.mirrorOwner[1]=1;
+            m.damage(0,1,40,3800);
+            ensure(m.hp[0]==88&&m.hp[1]==60);
             m=game(mode,6,true);m.command(0,"CAST 0",3500);ensure(m.stall[0]==0&&m.castAt[0]==0);
             m.command(0,"CAST 3",3600);ensure(m.stall[3]==6600&&m.stall[1]==0);
             m.command(3,"SHOT 0",3650);ensure(m.rounds[3]==12&&m.hp[0]==100);

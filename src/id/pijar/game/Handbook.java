@@ -89,7 +89,7 @@ final class Handbook {
         "Gunakan setelah item terpakai. Urutannya bom, asap, tameng lalu medis.",
         "Tekan ketika ada peringatan bom atau rudal masuk. Tidak perlu membidik.",
         "Gunakan untuk berpindah. Serangan yang sudah diluncurkan tetap bisa mengenai kamu.",
-        "Aktifkan saat diserang. Pantulan menyisakan sedikitnya 1 HP bagi penyerang.",
+        "Bom, EMP dan Tembus tidak memantul. Pantulan menyisakan minimal 1 HP.",
         "Tekan saat bidikan jelas. Efek yang sudah aktif tetap berjalan.",
         "Aktif otomatis saat serangan seharusnya menghabiskan HP. Hanya sekali per ronde.",
         "Serang selama efek aktif. HP tidak bisa melebihi batas awal.",

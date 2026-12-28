@@ -53,6 +53,49 @@ final class Daylight {
             return -1;
         }
     }
+    // ENU world, rear camera along -Z. Sensor and HUD callbacks run on the UI thread.
+    final Ground ground=new Ground();
+    static final class Ground {
+        static final double HEIGHT=1.45, NEAR=.20;
+        final float[] rotation=new float[9];
+        long stamp=-1;
+        double declination,fx,rx,ry,rz,ux,uy,uz,ax,ay,az;
+        void sample(float[] m,double dec,double error,long t){
+            if(t<stamp)return;
+            if(!(error>=0&&error<=22)||!Double.isFinite(dec)){stamp=-1;return;}
+            for(int i=0;i<9;i++)if(!Float.isFinite(m[i])){stamp=-1;return;}
+            System.arraycopy(m,0,rotation,0,9);declination=dec;stamp=t;
+        }
+        boolean prepare(long now,int screen,double bias,double vfov,double ratio,double width,double height,int zoom){
+            if(stamp<0||now-stamp>250||stamp>now+100||screen<0||screen%90!=0
+                ||!(vfov>=16&&vfov<=110&&ratio>0&&width>0&&height>0&&zoom>0))return false;
+            fx=Math.max(height,width/ratio)*zoom/(2*Math.tan(Math.toRadians(vfov*.5)));
+            double yaw=Math.toRadians(declination+bias),co=Math.cos(yaw),si=Math.sin(yaw);
+            double a=Math.toRadians(screen),cs=Math.cos(a),sn=Math.sin(a);
+            float[] m=rotation;
+            double xe=m[0]*co+m[3]*si,xn=m[3]*co-m[0]*si;
+            double ye=m[1]*co+m[4]*si,yn=m[4]*co-m[1]*si;
+            rx=xe*cs+ye*sn;ry=xn*cs+yn*sn;rz=m[6]*cs+m[7]*sn;
+            ux=ye*cs-xe*sn;uy=yn*cs-xn*sn;uz=m[7]*cs-m[6]*sn;
+            ax=-m[2]*co-m[5]*si;ay=m[2]*si-m[5]*co;az=-m[8];
+            return true;
+        }
+        // Clip a ground segment in camera space before the perspective divide.
+        boolean segment(double e,double n,double E,double N,float[] xy){
+            double z=e*ax+n*ay-HEIGHT*az,Z=E*ax+N*ay-HEIGHT*az;
+            if(z<NEAR&&Z<NEAR)return false;
+            if(z<NEAR){
+                double f=(NEAR-z)/(Z-z);e+=(E-e)*f;n+=(N-n)*f;z=NEAR;
+            }else if(Z<NEAR){
+                double f=(NEAR-Z)/(z-Z);E+=(e-E)*f;N+=(n-N)*f;Z=NEAR;
+            }
+            xy[0]=(float)(fx*(e*rx+n*ry-HEIGHT*rz)/z);
+            xy[1]=(float)(fx*(HEIGHT*uz-e*ux-n*uy)/z);
+            xy[2]=(float)(fx*(E*rx+N*ry-HEIGHT*rz)/Z);
+            xy[3]=(float)(fx*(HEIGHT*uz-E*ux-N*uy)/Z);
+            return true;
+        }
+    }
     final Grid grid=new Grid();
     int u,v,err;
     double cos=1,aspect=1;
@@ -135,7 +178,7 @@ final class Daylight {
     private Vision.Box last;
     private long lastLock=-1;
     void clear(){
-        enabled=false;bias=0;calibrated=false;anchor=-1;calRound=0;grid.clear();fix=headingAt=lastTx=-1;u=v=err=n=0;cos=1;
+        ground.stamp=-1;enabled=false;bias=0;calibrated=false;anchor=-1;calRound=0;grid.clear();fix=headingAt=lastTx=-1;u=v=err=n=0;cos=1;
         resetAim("Aktifkan GPS");
     }
     void locate(double lat,double lon,float error,long at){

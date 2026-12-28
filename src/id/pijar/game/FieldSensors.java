@@ -64,7 +64,7 @@ final class FieldSensors implements LocationListener,SensorEventListener {
         if(!day.enabled)return;
         long t=sampleTime(e.timestamp);if(t<0)return;
         if(e.accuracy==SensorManager.SENSOR_STATUS_UNRELIABLE){
-            day.heading(Double.NaN,99,t);return;
+            day.ground.stamp=-1;day.heading(Double.NaN,99,t);return;
         }
         double err=e.accuracy>=SensorManager.SENSOR_STATUS_ACCURACY_MEDIUM?9:16;
         int type=e.sensor.getType();
@@ -81,6 +81,7 @@ final class FieldSensors implements LocationListener,SensorEventListener {
             if(size<20||size>75)err=99;
             err=Math.max(12,err);
         }
+        day.ground.sample(matrix,declination,err,t);
         day.heading(Daylight.bearing(matrix,declination),err,t);
     }
 }

@@ -11,6 +11,8 @@ java -cp tmp/test id.pijar.game.ShirtTest
 java -cp tmp/test id.pijar.game.PriorityTest
 java -cp tmp/test id.pijar.game.Field122Test
 java -cp tmp/test id.pijar.game.EffectsTest
+java -cp tmp/test id.pijar.game.ZoneTest
+java -cp tmp/test id.pijar.game.GroundTest
 java -cp tmp/test id.pijar.game.MoveTest
 java -cp tmp/test id.pijar.game.TenTest
 java -cp tmp/test id.pijar.game.ElevenTest
