@@ -10,7 +10,7 @@ Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu
 
 - **Pemain baru** · [Main cepat](#main-cepat) · [Kalibrasi](#kalibrasi-sebelum-mulai) · [Bantuan](#jika-ada-kendala)
 - **Admin ruang** · [Mengatur permainan](#mengatur-permainan) · [Mode dan skor](#mode-dan-skor) · [Skill dan perlengkapan](#skill-dan-perlengkapan)
-- **Di lapangan** · [Uji kesiapan](#uji-kesiapan-131) · [Bidikan otomatis](#bidikan-otomatis) · [Batas deteksi dan privasi](#batas-deteksi-dan-privasi)
+- **Di lapangan** · [Uji kesiapan](#uji-kesiapan-132) · [Bidikan otomatis](#bidikan-otomatis) · [Batas deteksi dan privasi](#batas-deteksi-dan-privasi)
 - **Pengembang** · [Kontribusi](CONTRIBUTING.md) · [Membangun dari kode sumber](#membangun-dari-kode-sumber) · [Hasil uji](tests/HASIL-132.txt)
 
 ## Perubahan 13.2
