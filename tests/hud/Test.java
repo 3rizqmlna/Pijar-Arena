@@ -83,7 +83,7 @@ class MainActivity {
     Gun gun(){return Gun.ALL[gunIndex];}
     boolean nearHuman(){return lock;}
     enum Screen{HOME, GUIDE,SCAN, CONNECT, ROOM, BATTLE,RESULTS,PRACTICE}
-    Screen screen;long toastEnd,flash,lastDamage,feedback,charging,lastSnapshot=2331;
+    Screen screen;long lastShot=-10000,toastEnd,flash,lastDamage,feedback,charging,lastSnapshot=2331;
     boolean muted,background,destroyed,trigger;
     int id,mask=3,ready=2,personal=170,clip=4,tagValue;
     int[] score={170,70,130,215,10,110},hp={80,60,38,62,0,100},safe=new int[6];String notice="",detectorError="",address="192.168.43.124",pin="1234";
@@ -206,7 +206,7 @@ class Test{
       new File("tmp/gps").mkdirs();
       for(int i=0;i<132;i++){
         a.tick=10000+i*50;a.lastSnapshot=a.tick;
-        a.leftInFilm=49000-i*50;a.clockAt=a.day.fix=a.day.headingAt=a.tick;a.day.err=23;
+        a.leftInFilm=49000-i*50;a.clockAt=a.day.fix=a.tick;a.day.heading(0,6,a.tick);a.day.err=23;
         if(i%10==0){
           int x=400+Math.max(0,Math.min(6,i/10-3));
           host.command(1,"G "+x+" 100 23 "+a.tick,a.tick);
