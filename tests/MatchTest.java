@@ -13,6 +13,27 @@ public final class MatchTest {
    }throw new Exception("Timeout "+prefix);
   }
  }
+ static void impact(){
+    java.util.List<String> host=new java.util.ArrayList<>(),guest=new java.util.ArrayList<>();
+    Room.Match m=new Room.Match(host::add);m.add(guest::add);
+    m.command(0,"READY 2",1);m.command(1,"READY 0",2);m.command(0,"START",4);
+    m.command(0,"SHOT 1",3400);
+    ensure(guest.contains("HIT 0 13 1")&&!guest.contains("IMPACT 0 2"));
+    m.command(1,"DETAIL 1",3420);m.command(0,"DETAIL 1",3430);
+    m.quietUntil[0]=9000;m.plate[1]=26;m.command(0,"SHOT 1",3900);
+    ensure(!guest.contains("IMPACT 0 2"));
+    m.command(0,"SHOT 1",4500);
+    ensure(guest.indexOf("IMPACT 0 2")==guest.lastIndexOf("HIT 0 13 1")+1&&!host.contains("IMPACT 0 2"));
+    guest.clear();m.damage(0,1,10,4600);m.command(0,"MISS",5050);
+    m.command(1,"DETAIL 0",5060);m.command(0,"SHOT 1",5550);
+    ensure(!guest.contains("IMPACT 0 2"));
+    m=new Room.Match(host::add);m.add(guest::add);
+    m.command(0,"SET 6 90000 0 0 0",1);m.command(1,"DETAIL 1",2);
+    for(int i=0;i<2;i++)m.command(i,"READY 0 000 1",3);
+    m.command(0,"START",4);m.hp[1]=10;guest.clear();m.command(0,"SHOT 1",3500);
+    ensure(guest.contains("DOWN 1 0")&&guest.contains("IMPACT 0 0")&&m.kit[0]==1);
+    System.out.println("Impact: opt-in, private recipient, armour, quiet shot, non-gun, miss and pre-swap KO OK");
+ }
  static void gear(){
   for(int id=0;id<Gun.ALL.length;id++){
     Gun w=Gun.ALL[id];
@@ -87,6 +108,6 @@ public final class MatchTest {
    }finally{wrong.room.close();for(Player u:p)if(u!=null)u.room.close();}
  }
  public static void main(String[] args)throws Exception{
-  gear();inputs();game(6,false);game(2,true);
+  impact();gear();inputs();game(6,false);game(2,true);
  }
 }

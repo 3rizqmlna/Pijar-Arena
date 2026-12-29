@@ -860,8 +860,10 @@ final class Arena extends View {
             reticle(j,center,by,13,sel?SKY:IVORY);
             zone("sight"+j,center-unit/2+2,by-21,center+unit/2-2,by+21);
         }
-        button("outdoor","Grafis & suara",l+full*.25f,y+height-74,full*.5f-5,28,3);
-        button("pingGraph",a.showPing?"Grafik ping aktif":"Grafik ping mati",l+full*.75f,y+height-74,full*.5f-5,28,a.showPing?0:3);
+        float third=full/3;
+        button("outdoor","Grafis & suara",l+third*.5f,y+height-74,third-5,28,3);
+        button("pingGraph",a.showPing?"Ping aktif":"Ping mati",l+third*1.5f,y+height-74,third-5,28,a.showPing?0:3);
+        button("impact",a.showImpact?"Info kena ON":"Info kena OFF",l+third*2.5f,y+height-74,third-5,28,a.showImpact?0:3);
         button("defaults","Reset",l+full*.12f,y+height-36,full*.24f-5,44,3);
         button("arrange","Susun tombol",l+full*.47f,y+height-36,full*.46f-7,44,0);
         button("finishDisplay","Selesai",l+full*.85f,y+height-36,full*.30f-5,44,1);
@@ -1460,7 +1462,7 @@ final class Arena extends View {
         skull(c,y+2,rad/65);
         float base=y+rad+32;
         mid("KAMU GUGUR",c,base,29,IVORY,heavy,w-38);
-        mid((a.killer>=0?"Dikalahkan "+a.player(a.killer)+"    •    ":"")+a.personal+" poin",c,base+32,15,SOFT,regular,w-42);
+        mid(a.killerText()+a.personal+" poin",c,base+32,15,SOFT,regular,w-42);
         String text=gone?(a.screen==RESULTS?"NYAWA HABIS":"NYAWA HABIS    /    MENUNGGU HASIL"):
             "BANGKIT DALAM   "+tenths(remain)+" DTK";
         if(a.savable())text="Hadapkan HP ke rekan   •   Revive "+((a.canSaveUntil-now+999)/1000)+" dtk";
@@ -2178,6 +2180,11 @@ final class Arena extends View {
          a.safe[dest]>0||a.guarded(dest)?"Lawan terlindungi":
          a.fuseEnd[dest]>now?"Bom dilempar":locked?"Lawan  •  "+a.player(a.aimed)+"  /  Terkunci":
          a.gunIndex==6?"Bidik tengah tubuh":"Di luar jangkauan";
+        if(!demo&&!count&&!incoming&&!a.relinking&&a.detectorError.isEmpty()&&now-a.lastSnapshot<=1600
+                &&a.decoy<=now&&!a.stalled()&&now-a.blastAt>=590){
+            String detail=a.impactText();
+            if(!detail.isEmpty())status=detail;
+        }
         float sy=cy-(land?71:99);
         boolean rocket=a.incoming();
         if(rocket){

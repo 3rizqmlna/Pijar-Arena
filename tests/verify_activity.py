@@ -237,7 +237,24 @@ class MainActivity{
        a.send("SET 2 90000 3 1 1 0");check(a.checkedMask==0);
        System.out.println("Aim check: duel, crowd veto, wrong target/code, confirm, reject, timeout, late answer, roster, missing GPS, team and rules reset OK");
    }
+   static void hitInfo(){
+       MainActivity u=new MainActivity();u.screen=Screen.BATTLE;u.mode=Room.FFA;u.tick=5000;
+       u.receive("HIT 1 10 0");u.receive("IMPACT 1 0");check(u.impactText().isEmpty());
+       u.showImpact=true;u.receive("HIT 1 10 0");check(u.impactText().endsWith("P2"));
+       u.receive("IMPACT 2 1");u.receive("IMPACT 1 99");check(u.impactGun<0);
+       u.receive("IMPACT 1 0");check(u.impactText().contains("P2 / Pistol"));
+       u.receive("HIT 1 20 0");check(u.impactGun<0);
+       u.tick+=1801;check(u.impactText().isEmpty());
+       u.receive("DOWN 0 2");u.receive("HIT 2 40 0");u.receive("IMPACT 2 1");
+       check(u.killerText().contains("P3 / Revolver"));
+       u.tick+=2000;check(u.killerText().contains("Revolver"));
+       u.receive("LINKDOWN");check(!u.killerText().contains("Revolver"));
+       u.event=3;u.receive("HIT 1 10 0");u.receive("IMPACT 1 0");check(u.impactText().isEmpty());
+       u.event=-1;u.resetPlay();check(u.impactBy<0&&u.killerText().isEmpty());
+       System.out.println("Victim HUD: off, legacy host, invalid sender, timeout, KO, blackout and reset OK");
+   }
    static void cues(){
+       hitInfo();
        MainActivity a=new MainActivity();
        a.screen=Screen.BATTLE;a.mode=Room.FFA;a.mask=a.roster=7;a.clip=4;
        a.tick=a.lastSnapshot=a.clockAt=5000;a.remaining=30000;
