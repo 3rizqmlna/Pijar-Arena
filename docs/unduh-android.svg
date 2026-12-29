@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="650" height="126" viewBox="0 0 650 126" role="img" aria-label="Unduh APK Android versi 13.2, 15,7 MB">
+  <rect width="650" height="126" rx="22" fill="#125faf"/>
+  <g stroke="#fff" stroke-width="9" stroke-linejoin="round" stroke-linecap="round" fill="none">
+    <path d="M62 31v42m-19-18 19 19 19-19M32 78v10q0 6 6 6h48q6 0 6-6V78"/>
+  </g>
+  <path d="M381 30v66" stroke="#80c8ff" stroke-width="2"/>
+  <g fill="white" font-family="Arial, sans-serif" font-weight="bold" text-anchor="middle">
+    <text x="236" y="79" font-size="44">Unduh APK</text>
+    <text x="454" y="77" font-size="37">v13.2</text>
+    <text x="573" y="75" font-size="25" fill="#d9edff">15,7 MB</text>
+  </g>
+</svg>

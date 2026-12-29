@@ -1,0 +1,37 @@
+Pijar Arena 13.2 • 29 Desember 2026
+Kode yang diuji   f11a764d4383e54dfffcd7359b83021ed29495ee
+GitHub Actions    https://github.com/3rizqmlna/Pijar-Arena/actions/runs/52500716954
+Hasil             Lulus
+
+Paket Android
+id.pijar.arena • versi 13.2 (22) • Android 8.0 ke atas
+SHA-256 APK       b6586a81b81433010a9c5ff980115a5b84ee5190962fd8e7b8cd8ade550a4434
+SHA-256 sertifikat 4ee7e0a6c7ba0f5291b029f63a383eb6ef6bd48e8e9aa20a43a0619952dfb32b
+Build lokal, pemeriksaan arsip, zipalign 16 KiB dan tanda tangan v2/v3 lulus.
+Di emulator Android 12 x86_64, instalasi 13.1 (id.pijar.game) disusul 13.2
+berhasil. Kedua paket terdaftar. Lobi 13.2 tampil meski perintah awal
+melewati batas waktu dan System UI emulator sempat tidak merespons.
+Sesudahnya menu Karier berhasil dibuka lewat sentuhan. Log crash kosong.
+
+Pengujian otomatis
+• bash test.sh — aturan permainan, uji bidik, 2.592 kasus geometri siang,
+  privasi peran, replay, turnamen, progres dan sinkronisasi jaringan lokal.
+  Uji enam klien mencatat urutan serangan dan kerusakan yang sama.
+• bash test-hud.sh — lima ukuran layar, 28 mode, 32 skill, 22 perlengkapan,
+  23 kontrol dan bentuk indikator bidik dengan dan tanpa scope.
+• python3 tests/panduan.py dan python3 tests/checkguide.py — pembuatan
+  dan pemeriksaan panduan.
+• bash test-vercel.sh — server WebSocket dengan Redis sementara.
+
+Batas pengujian
+Simulasi tidak mengukur akurasi kamera, kompas dan GPS pada HP fisik.
+Ping internet, kestabilan operator, panas dan daya tahan baterai di lapangan
+belum diuji. Angka 60 ms pada laporan adalah acuan pengukuran.
+
+Uji lapangan yang bisa diulang
+1. Gunakan 13.2 di semua HP. Buat ruang baru dan cek jaringan serta GPS.
+2. Kalibrasi dengan dua teman. Ulangi saat berdiri terpisah dan saat
+   berdekatan. Jawab konfirmasi di HP sasaran. Catat kegagalan mengunci.
+3. Bandingkan hasil uji bidik dan laporan ping P95 serta jitter setelah
+   satu ronde Wi-Fi lokal dan satu ronde online di lokasi yang sama.
+4. Periksa bahwa replay tidak dibuat saat salah satu peserta menolak.
