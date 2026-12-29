@@ -810,6 +810,15 @@ final class Arena extends View {
         button("fieldBack","Selesai",c,h-39,Math.min(w-40,342),44,0);
     }
     float hand(float x){return a.leftHand?w-x:x;}
+    int aimColor(){
+        switch(a.aimState()){
+            case MainActivity.AIM_READY:return RED;
+            case MainActivity.AIM_FRIEND:return SKY;
+            case MainActivity.AIM_SHIELD:return 0xffce8aff;
+            case MainActivity.AIM_WAIT:return 0xffffce48;
+            default:return WHITE;
+        }
+    }
     void reticle(int style,float x,float y,float d,int col){
         for(int i=0;i<2;i++){
             int k=i==0?0xe7091021:col;
@@ -829,7 +838,7 @@ final class Arena extends View {
         float x=c-width/2,y=cy-height/2,l=x+18,ww=land?(width-64)/2:width-36,r=land?c+14:l;
         box(x,y,x+width,y+height,18,0xfa09162b);
         outline(x,y,x+width,y+height,18,0xb36189b7,1.3f);
-        mid("Kontrol",c,y+27,19,IVORY,heavy,width-247);
+        button("cueBuzz",a.cueBuzz?"Getar aktif":"Getar mati",x+width/2-13,y+27,Math.min(150,width-246),35,a.cueBuzz?0:3);
         button("presets","Preset",l+42,y+27,84,35,3);
         button("quiet",a.quiet?"Tembak pelan":"Suara normal",x+width-71,y+27,114,35,a.quiet?0:3);
         float ty=y+(land?70:83),gap=land?48:52;
@@ -1593,7 +1602,7 @@ final class Arena extends View {
                 edge(c-sz,cy+off,c+sz,cy+off,ink,1.2f);
             }
         }
-        circle(c,cy,3.1f,INK2,0);circle(c,cy,2.3f,a.onHuman()?LOCK:0xfffe704d,0);
+        circle(c,cy,3.1f,INK2,0);circle(c,cy,2.3f,aimColor(),0);
     }
     // Cosmetic only. USE starts the motion; BLAST remains authoritative.
     final float[] projected=new float[4];
@@ -1623,7 +1632,7 @@ final class Arena extends View {
             double east=-z.east(grid,a.id),north=-z.north(grid,a.id);
             double range=Math.hypot(east,north);
             boolean inside=range<=Room.Zone.RADIUS;
-            int hue=z.source==a.id?0xffffbd4b:inside?0xffff523c:0xff43f5b0;
+            int hue=z.source==a.id?0xffffbd4b:Math.abs(range-Room.Zone.RADIUS)<=a.zoneError()?0xffffce73:inside?0xffff523c:0xff43f5b0;
             float weight=(float)Math.max(2,Math.min(5,24/Math.max(1,range)));
             if(z.end-clock<1200)weight+=.65f*(1+(float)Math.sin((z.end-clock)*.018));
             for(int i=0;i<ringE.length;i+=2){
@@ -1635,40 +1644,46 @@ final class Arena extends View {
             }
         }
     }
-    // North-up inset. The centre is the fixed landing cell, never the camera reticle.
+    // The inset uses camera-relative directions only when the escape arrow is reliable.
     void zoneRadar(){
         if(!a.daylight()||a.editHud||a.paused||a.out()||a.blind())return;
         long clock=now+a.dayOffset;
-        Room.Zone show=null;
+        Room.Zone show=a.radarZone(clock);
         Daylight.Grid grid=a.day.grid;
-        int priority=-1;
-        for(Room.Zone z:a.zones){
-            if(z==null||z.end<=clock||z.source!=a.id&&!a.rival(z.source))continue;
-            int rank=z.source==a.id?1:!Room.Zone.usable(grid,a.id,clock)?2:
-                z.meters(grid,a.id)<=Room.Zone.RADIUS?4:z.meters(grid,a.id)<10?3:0;
-            if(rank>priority||rank==priority&&z.end<show.end){priority=rank;show=z;}
-        }
         if(show==null)return;
         boolean own=show.source==a.id;
         int p=own?show.mark:a.id;
-        boolean good=a.clockGood()&&Room.Zone.usable(grid,p,clock)&&(a.mask&(1<<p))!=0;
+        boolean good=a.day.enabled&&a.clockGood()&&Room.Zone.usable(grid,p,clock)&&grid.stamp[p]<=clock&&(a.mask&(1<<p))!=0;
         double dist=good?show.meters(grid,p):0;
         boolean danger=good&&dist<=Room.Zone.RADIUS;
-        int hue=!good?0xffffce73:danger?0xffff805e:0xff66f1bf;
+        boolean uncertain=!own&&good&&Math.abs(dist-Room.Zone.RADIUS)<=a.zoneError();
+        double angle=!own&&danger?a.exitAngle(show,now):Double.NaN;
+        boolean arrow=Double.isFinite(angle);
+        int hue=!good||uncertain?0xffffce73:danger?0xffff805e:0xff66f1bf;
         float x=hand(land?c+Math.min((c-120)*.56f,134):c),y=land?cy:cy+100;
         float scale=land?Math.min(1,(c-145)/165f):.82f;
         g.save();g.translate(x,y);g.scale(scale,scale);
         box(-58,-68,58,68,13,0xec0b182b);
-        mid((own?"TARGET":"KAMU")+"   /   5 m",0,-51,11,WHITE,bold,106);
+        mid(own?"TARGET / "+Room.Zone.RADIUS+" m":!good?"CEK GPS":danger?(uncertain?"BATAS GPS":"KELUAR"):uncertain?"DEKAT BATAS":"SUDAH KELUAR",0,-51,11,WHITE,bold,106);
         circle(0,-6,31,0x553c526c,0);
         for(int i=0;i<22;i++)arc(0,-6,31,i*360f/22,9,hue,2);
         edge(-4,-6,4,-6,WHITE,1);edge(0,-10,0,-2,WHITE,1);
         if(good){
-            float ratio=(float)(Math.min(42,dist*31/Room.Zone.RADIUS)/Math.max(.001,dist));
+            float ratio=(float)(Math.min(34,dist*31/Room.Zone.RADIUS)/Math.max(.001,dist));
             float px=(float)show.east(grid,p)*ratio,py=-6-(float)show.north(grid,p)*ratio;
-            circle(px,py,6,INK2,0);circle(px,py,4.4f,WHITE,0);
+            if(arrow){
+                g.save();g.translate(0,-6);g.rotate((float)angle);
+                float pos=(float)(dist*31/Room.Zone.RADIUS);
+                circle(0,-pos,5,INK2,0);circle(0,-pos,3,WHITE,0);
+                edge(0,-pos,0,-37,WHITE,2);
+                edge(-6,-30,0,-37,WHITE,3);edge(6,-30,0,-37,WHITE,3);
+                g.restore();
+            }else{circle(px,py,6,INK2,0);circle(px,py,4.4f,WHITE,0);}
         }
-        mid(!good?"GPS LEMAH":(danger?"DALAM  ":"LUAR  ")+tenths(Math.round(dist*10)*100)+" m",0,47,12,hue,bold,108);
+        String info=!good?"GPS LEMAH":own?(danger?"DALAM ":"LUAR ")+tenths(Math.round(dist*10)*100)+" m":
+            danger?"~"+tenths(((long)((Room.Zone.RADIUS-dist)*10)+1)*100)+" m lagi":
+            uncertain?"GPS ±"+tenths(grid.err[p]*100)+" m":"Di luar zona";
+        mid(info,0,45,12,hue,bold,108);
         mid("LEDAK   "+tenths(show.end-clock)+" dtk",0,61,10,WHITE,bold,104);
         g.restore();
     }
@@ -2090,7 +2105,7 @@ final class Arena extends View {
             float right=Math.min(w-14,c+(b.r-.5f)*bw),bt=Math.min(h-(land?74:162),cy+(b.b-.5f)*bh);
             if(right-l>20&&bt-u>27){
                 brackets(l,u,right,bt,12,0xc5071328,4);
-                brackets(l,u,right,bt,12,a.event==3?WHITE:a.friend()?SKY:locked?RED:WHITE,2);
+                brackets(l,u,right,bt,12,aimColor(),2);
             }
         }
         if(count){
@@ -2099,7 +2114,7 @@ final class Arena extends View {
             label(""+(int)Math.ceil((ms-a.duration)/1000f),c,cy-1,49,IVORY);
         }else{
             if(!a.blind()&&!scoped&&r==0){
-                int aim=a.event==3?WHITE:a.friend()?SKY:locked?RED:WHITE;
+                int aim=aimColor();
                 float d=(a.gunIndex==6?19:a.gunIndex==4||a.gunIndex==8?29:23)+(locked&&a.event!=3?-4:0)+kick*5+a.instability()*9;
                 reticle(a.sight,c,cy,d,aim);
             }

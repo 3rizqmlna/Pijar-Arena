@@ -375,6 +375,65 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     }
     boolean winnerIsMe(){return winner==(Room.solo(mode)?id:Room.special(mode)?(roles>>id)&1:mySide());}
     String player(int k){return "P"+(k+1);}
+    static final int AIM_NONE=0,AIM_WAIT=1,AIM_READY=2,AIM_FRIEND=3,AIM_SHIELD=4;
+    boolean cueBuzz=true;
+    int buzzTarget=-1;
+    long nextAimBuzz,lastZoneBuzz=-10000;
+    boolean wouldHit(int dest){
+        return onHuman()&&safe[dest]<=0&&!guarded(dest)&&!(gunIndex==6&&instability()>.67f);
+    }
+    int shotInterval(){
+        return has(8)||screen==Screen.PRACTICE&&skill==20&&activeUntil>time()?gun().interval*80/100:gun().interval;
+    }
+    int aimState(){
+        if(event==3||aimBox==null||!aimBox.onTarget()||impaired())return AIM_NONE;
+        if(friend())return AIM_FRIEND;
+        if(!nearHuman())return AIM_WAIT;
+        int dest=other();
+        if(safe[dest]>0||guarded(dest))return AIM_SHIELD;
+        if(!wouldHit(dest)||charging>0||clip<=0||stalled()||time()-lastShot<shotInterval()
+                ||paused||defeated()||duelLocked()||!feed.live||screen==Screen.BATTLE&&
+                (left()<=0||left()>duration||time()-lastSnapshot>1600))return AIM_WAIT;
+        return AIM_READY;
+    }
+    // Select the earliest danger first, using the same host clock as the radar.
+    Room.Zone radarZone(long clock){
+        Room.Zone show=null;
+        int priority=-1;
+        for(Room.Zone z:zones){
+            if(z==null||z.end<=clock||z.source!=id&&!rival(z.source))continue;
+            int rank=z.source==id?1:!Room.Zone.usable(day.grid,id,clock)?2:
+                z.meters(day.grid,id)<=Room.Zone.RADIUS?4:z.meters(day.grid,id)<10?3:0;
+            if(rank>priority||rank==priority&&z.end<show.end){priority=rank;show=z;}
+        }
+        return show;
+    }
+    // Half the diagonal of a GPS grid cell adds about 0.8 m of rounding uncertainty.
+    double zoneError(){return day.grid.err[id]*.1+.8;}
+    double exitAngle(Room.Zone z,long t){
+        long clock=t+dayOffset;
+        if(!clockGood()||!day.device(t).isEmpty()||day.n==0||day.accuracy[(day.n-1)%day.when.length]>18
+                ||!z.inside(day.grid,id,clock)||z.meters(day.grid,id)<=zoneError())return Double.NaN;
+        return Daylight.wrap(Math.toDegrees(Math.atan2(z.east(day.grid,id),z.north(day.grid,id)))-day.facing());
+    }
+    void feedbackCues(long t){
+        if(!cueBuzz||paused||background||editHud||tuning||outdoor||blind())return;
+        long clock=t+dayOffset;
+        Room.Zone z=daylight()&&clockGood()?radarZone(clock):null;
+        if(z!=null&&day.enabled&&z.inside(day.grid,id,clock)){
+            long wait=Math.max(160,Math.min(800,(z.end-clock)/5));
+            if(t-lastZoneBuzz>=wait){vibrate(32);lastZoneBuzz=t;}
+            return;
+        }
+        lastZoneBuzz=-10000;
+        int target=screen==Screen.PRACTICE?6:aimed;
+        if(aimState()!=AIM_READY){
+            if(!onHuman()||friend()||event==3)buzzTarget=-1;
+            return;
+        }
+        if(target!=buzzTarget&&t>=nextAimBuzz&&!trigger){vibrate(16);nextAimBuzz=t+500;}
+        buzzTarget=target;
+    }
     // End of renderer helpers.
     void persistDeck(){
         getPreferences(0).edit().putString("portrait9",layouts[0].pack()).putString("landscape9",layouts[1].pack()).apply();
@@ -404,6 +463,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(name.equals("arrange")){
                 tuning=false;editHud=true;trigger=false;
             }
+            if(name.equals("cueBuzz"))cueBuzz=!cueBuzz;
             if(name.equals("quiet"))quiet=!quiet;
             if(name.equals("pingGraph"))showPing=!showPing;
             if(name.equals("dark"))brightness=Math.max(60,brightness-10);
@@ -417,14 +477,14 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(name.equals("model"))showWeapon=!showWeapon;
             if(name.matches("sight[0-3]"))sight=name.charAt(5)-48;
             if(name.equals("defaults")){
-                sight=0;buttonSize=brightness=100;opacity=10;showPing=true;
+                sight=0;buttonSize=brightness=100;opacity=10;showPing=cueBuzz=true;
                 leftHand=false;showLabels=showWeapon=true;
             }
             if(name.equals("finishDisplay"))tuning=false;
             showGun();
             getPreferences(0).edit().putInt("light5",brightness).putInt("panel123",opacity).putBoolean("ping123",showPing)
                 .putInt("size8",buttonSize).putInt("sight8",sight).putBoolean("left8",leftHand)
-                .putBoolean("labels8",showLabels).putBoolean("model8",showWeapon).putBoolean("quiet10",quiet).apply();
+                .putBoolean("labels8",showLabels).putBoolean("model8",showWeapon).putBoolean("quiet10",quiet).putBoolean("cueBuzz",cueBuzz).apply();
         }
         overlay.clearTouch();overlay.invalidate();
     }
@@ -1126,6 +1186,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         Relay.access=getPreferences(0).getString("access125","");
         if(Relay.configured()&&getPreferences(0).getBoolean("use125",false))serverPick=6;
         landscapeSensor=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+        cueBuzz=getPreferences(0).getBoolean("cueBuzz",true);
         quiet=getPreferences(0).getBoolean("quiet10",false);
         muted=getPreferences(0).getBoolean("silent",false);
         try{
@@ -2130,6 +2191,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         rocketEnd=0;trackMotion(false);
     }
     void resetPlay(){
+        buzzTarget=-1;nextAimBuzz=0;lastZoneBuzz=-10000;
         Arrays.fill(zones,null);Arrays.fill(zoneDone,0);
         if(screen==Screen.PRACTICE){if(skill>=27||skill==15||skill==19||skill==26)skill=0;event=hot=-1;returnNeed=-1;extraBomb=0;Arrays.fill(buff,0);}
         aimDir=-1;aidBoost=lowAt=steadyEnd=0;inspectAt=swapAt=stepBob=-10000;stealth=nextPulse=lastBreath=0;shake=0;resetPing();
@@ -2179,6 +2241,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(choosing||preparing)return;
         refreshAim();
         long t=time();int team=me(),other=other();
+        feedbackCues(t);
         aid(t);
         if(net!=null&&screen==Screen.BATTLE&&t>=nextStep&&lastFeet!=footCount){nextStep=t+500;net.send("STEP "+footCount);lastFeet=footCount;}
         if(energy<30&&t-lastBreath>=3900){lastBreath=t;sound("breath");}
@@ -2201,10 +2264,10 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(ms>duration){int k=(int)Math.ceil((ms-duration)/1000.);if(k!=ticks){ticks=k;sound("tick");}return;}
             if(ms<=0||safe[team]>0||t-lastSnapshot>1600||!nearHuman()||impaired())return;
         }
-        if(editHud||outdoor||tuning||stalled()||!trigger||charging>0||t-lastShot<(has(8)||screen==Screen.PRACTICE&&skill==20&&activeUntil>t?gun().interval*80/100:gun().interval)||clip==0||!feed.live)return;
+        if(editHud||outdoor||tuning||stalled()||!trigger||charging>0||t-lastShot<shotInterval()||clip==0||!feed.live)return;
         inspectAt=-10000;lastShot=flash=t;if(event!=2)clip--;sound(gun().sound);
         System.arraycopy(roundsAt,0,roundsAt,1,5);roundsAt[0]=t;vibrate(buzz[gunIndex]);
-        boolean hit=onHuman()&&safe[other]<=0&&!guarded(other)&&!(instability()>.67f&&gunIndex==6);
+        boolean hit=wouldHit(other);
         if(net!=null)net.send(hit?"SHOT "+aimed:"MISS");
         else if(hit)trainingHit(gun().power);
         if(clip==0){zoomTo(1);charging=t;sound("load");}

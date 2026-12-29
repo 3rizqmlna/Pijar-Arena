@@ -32,7 +32,7 @@ class MainActivity{
    MainActivity getPreferences(int i){return this;} MainActivity edit(){return this;}
    MainActivity putBoolean(String text,boolean b){return this;}MainActivity putString(String text,String value){return this;}
    MainActivity putInt(String text,int v){return this;}void apply(){}
-   void clearTouch(){}void invalidate(){}void sound(String k){}void spatial(int a,int b){} void recordRound(){}void restoreLobby(){}void inheritRoom(int a,String b){}void vibrate(int k){}
+   void clearTouch(){}void invalidate(){}void sound(String k){}void spatial(int a,int b){} void recordRound(){}void restoreLobby(){}void inheritRoom(int a,String b){}int vibrations;void vibrate(int k){vibrations++;}
 
    void makeCode(int i){}void gotoPage(Screen page){screen=page;}
    void zoomTo(int n){zoom=n;}void showGun(){}void dismiss(){}
@@ -237,8 +237,40 @@ class MainActivity{
        a.send("SET 2 90000 3 1 1 0");check(a.checkedMask==0);
        System.out.println("Aim check: duel, crowd veto, wrong target/code, confirm, reject, timeout, late answer, roster, missing GPS, team and rules reset OK");
    }
+   static void cues(){
+       MainActivity a=new MainActivity();
+       a.screen=Screen.BATTLE;a.mode=Room.FFA;a.mask=a.roster=7;a.clip=4;
+       a.tick=a.lastSnapshot=a.clockAt=5000;a.remaining=30000;
+       Arrays.fill(a.hp,100);
+       check(a.aimState()==AIM_NONE);
+       a.observe(1);a.aimBox=a.target;check(a.aimState()==AIM_WAIT);
+       a.aimed=1;check(a.aimState()==AIM_READY);
+       a.feedbackCues(a.tick);a.feedbackCues(a.tick+600);check(a.vibrations==1);
+       a.safe[1]=1;check(a.aimState()==AIM_SHIELD&&!a.wouldHit(1));a.safe[1]=0;
+       a.mode=Room.CLASSIC;a.aimed=2;check(a.aimState()==AIM_FRIEND);
+       a.mode=Room.FFA;a.aimed=1;a.gunIndex=6;a.shake=5;
+       check(a.aimState()==AIM_WAIT&&!a.wouldHit(1));a.shake=0;
+       a.charging=5100;check(a.aimState()==AIM_WAIT);a.charging=0;
+       a.event=3;check(a.aimState()==AIM_NONE);a.event=-1;
+       a.day.enabled=true;a.day.fix=a.tick;a.day.heading(0,6,a.tick);
+       a.day.grid.put(0,2,100,10,a.tick,a.tick);
+       Room.Zone z=new Room.Zone(1,0,0,999,100,1000,9500);
+       a.zones[1]=z;a.zones[0]=new Room.Zone(0,1,0,2,100,1000,5200);
+       check(a.radarZone(a.tick)==z&&Math.abs(a.exitAngle(z,a.tick)-90)<.01);
+       a.day.heading(90,5,a.tick);check(Math.abs(a.exitAngle(z,a.tick))<.01);
+       a.zones[2]=new Room.Zone(2,0,0,2,100,1000,6100);
+       check(a.radarZone(a.tick)==a.zones[2]&&Double.isNaN(a.exitAngle(a.zones[2],a.tick)));
+       a.feedbackCues(a.tick);a.feedbackCues(a.tick+100);check(a.vibrations==2);
+       a.feedbackCues(a.tick+200);check(a.vibrations==3);
+       a.cueBuzz=false;a.feedbackCues(a.tick+500);check(a.vibrations==3);
+       a.day.grid.err[0]=45;check(Double.isNaN(a.exitAngle(z,a.tick)));
+       a.day.grid.err[0]=10;check(Double.isNaN(a.exitAngle(z,a.tick+1300)));
+       a.zones[1]=a.zones[2]=null;a.cueBuzz=true;a.aimed=-1;
+       a.feedbackCues(a.tick);check(a.vibrations==3);
+       System.out.println("Aim states, cue cooldown, zone priority, bearing, uncertainty and opt-out OK");
+   }
    public static void main(String[] args){
-      trials();
+      cues();trials();
       lobbyGuide();
       outdoorTest();
       field();verified();
