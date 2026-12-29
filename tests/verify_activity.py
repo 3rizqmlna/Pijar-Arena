@@ -4,12 +4,13 @@ fields=s[s.index('    // Shared with the renderer'):s.index('    SensorManager s
 '''+s[s.index('    void rocket('):s.index('    final long[] smokeEnd')]
 later=s[s.index('    final long[] smokeEnd'):s.index('    void zoomTo(')]
 rx=s[s.index('    @Override public void signal('):s.index('    @Override public void cameraReady(')].replace('@Override ','')+s[s.index('    void receive('):s.index('    void error(')]
+log=s[s.index('    void startLog()'):s.index('    void logMenu()')].replace('SharedPreferences prefs=', 'MainActivity prefs=')
 game=s[s.index('    boolean nearHuman()'):]
 stubs='''
 package id.pijar.game;
 import java.util.*;
 class MainActivity{
-   enum Screen{CONNECT,ROOM,PRACTICE,BATTLE,RESULTS}
+   enum Screen{HOME,CONNECT,ROOM,PRACTICE,BATTLE,RESULTS}
    Screen screen=Screen.CONNECT;
    int id,mask,ready,stage=-1,personal,clip,tagValue,gunIndex,ticks;
    long tick=1000,toastEnd,remaining,lastSnapshot,lastDamage,feedback,charging,lastShot,flash;
@@ -30,13 +31,21 @@ class MainActivity{
    boolean inPlay(){return screen==Screen.PRACTICE||screen==Screen.BATTLE;}
    void send(String text){match.command(id,text,time());}
    MainActivity getPreferences(int i){return this;} MainActivity edit(){return this;}
-   MainActivity putBoolean(String text,boolean b){return this;}MainActivity putString(String text,String value){return this;}
+   static final String LOG_ENABLED="fieldLogEnabled",LOG_ROWS="fieldLogRows";
+   boolean logging;
+   String rows="";
+   int[] batterySample(){return new int[]{80,310};}
+   boolean getBoolean(String k,boolean fallback){return LOG_ENABLED.equals(k)?logging:fallback;}
+   String getString(String k,String fallback){return LOG_ROWS.equals(k)?rows:fallback;}
+   MainActivity putBoolean(String text,boolean b){return this;}
+   MainActivity putString(String text,String value){if(LOG_ROWS.equals(text))rows=value;return this;}
    MainActivity putInt(String text,int v){return this;}void apply(){}
    void clearTouch(){}void invalidate(){}void sound(String k){}void spatial(int a,int b){} void recordRound(){}void restoreLobby(){}void inheritRoom(int a,String b){}int vibrations;void vibrate(int k){vibrations++;}
 
-   void makeCode(int i){}void gotoPage(Screen page){screen=page;}
+   void makeCode(int i){}void gotoPage(Screen page){transitionLog(page);screen=page;}
    void zoomTo(int n){zoom=n;}void showGun(){}void dismiss(){}
-   void error(String s){throw new AssertionError(s);}float frameFov=40,imageRatio=1;int luma=124;Vision.Box target;
+   void home(){gotoPage(Screen.HOME);}
+   void error(String s){if(logging&&s.equals("lost"))connectionLost();else throw new AssertionError(s);}float frameFov=40,imageRatio=1;int luma=124;Vision.Box target;
    void roster(int mask,int all,int i,boolean test){target=null;signals.reset();matchStart=-1;}
    void observe(int k){target=new Vision.Box(.22f,.12f,.78f,.88f,.87f,tick);target.steady=true;target.id=k;}
    static Room.Match match;
@@ -269,7 +278,29 @@ class MainActivity{
        a.feedbackCues(a.tick);check(a.vibrations==3);
        System.out.println("Aim states, cue cooldown, zone priority, bearing, uncertainty and opt-out OK");
    }
+   static void interruptedLogs(){
+      MainActivity u=new MainActivity();
+      u.gotoPage(Screen.BATTLE);u.receive("RESET");check(u.rows.isEmpty());
+      u.logging=true;u.gotoPage(Screen.BATTLE);u.fieldLog.ping(22);
+      u.fieldLog.attempt(false);u.fieldLog.attempt(true);
+      u.receive("LINKDOWN");check(u.rows.isEmpty()&&u.fieldLog!=null);
+      u.receive("PATH 0 443");check(u.rows.isEmpty()&&!u.relinking);
+      u.receive("RESET");
+      check(u.rows.startsWith("Ronde tidak selesai • dihentikan")&&u.rows.contains("22.0 ms")&&u.rows.contains("2 / 1"));
+      String first=u.rows;
+      u.receive("RESET");u.gotoPage(Screen.HOME);check(u.rows.equals(first));
+      u.gotoPage(Screen.BATTLE);u.gotoPage(Screen.HOME);
+      check(u.rows.startsWith("Ronde tidak selesai • keluar")&&u.rows.endsWith(first));
+      u.gotoPage(Screen.BATTLE);u.receive("LINKDOWN");u.receive("ERROR lost");check(u.screen==Screen.HOME);
+      check(u.rows.startsWith("Ronde tidak selesai • koneksi hilang")&&u.rows.split("\\n\\n").length==3);
+      u.gotoPage(Screen.BATTLE);u.fieldLog.stats(7,4);u.finishLog("Ronde 1");u.gotoPage(Screen.RESULTS);
+      u.gotoPage(Screen.HOME);check(u.rows.startsWith("Ronde 1 •")&&u.rows.contains("7 / 4")&&u.rows.split("\\n\\n").length==4);
+      for(int i=0;i<22;i++){u.gotoPage(Screen.BATTLE);u.gotoPage(Screen.ROOM);}
+      check(u.rows.split("\\n\\n").length==20&&!u.rows.contains("Ronde 1 •"));
+      System.out.println("Field log: disabled, reset, exit, loss, reconnect, normal finish, deduplication and cap OK");
+   }
    public static void main(String[] args){
+      interruptedLogs();
       cues();trials();
       lobbyGuide();
       outdoorTest();
@@ -416,4 +447,4 @@ class MainActivity{
       }
    }
 '''
-Path('tmp/MainActivity.java').write_text(stubs+fields+later+s[s.index('    void readyUp(){'):s.index('    private final Runnable temperature=')]+s[s.index('    void blast('):s.index('    Room net;')]+rx+game)
+Path('tmp/MainActivity.java').write_text(stubs+fields+log+later+s[s.index('    void readyUp(){'):s.index('    private final Runnable temperature=')]+s[s.index('    void blast('):s.index('    Room net;')]+rx+game)

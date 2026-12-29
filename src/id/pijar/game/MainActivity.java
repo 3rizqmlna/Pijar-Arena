@@ -117,12 +117,14 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     long pauseWall,eventEnd,burnEnd,stealth,lastBreath,inspectAt=-10000,stepBob=-10000,swapAt=-10000,steadyEnd,panAt,lowAt,sampleAt,downWall,aidBoost,netAge;
     float shake,baseline=1,sensePeak;
     long pingMs=-1;
+    FieldLog fieldLog;
     boolean showPing=true;
     final int[] historyMs=new int[18];
     int pingCount,slowPeer=-1;
     void resetPing(){pingCount=0;slowPeer=-1;pingMs=-1;netAge=0;}
     void recordPing(long value,int who){
         if(value<0||value>30000)return;
+        if(fieldLog!=null&&!paused&&!background)fieldLog.ping((int)value);
         if(time()-netAge>4300)pingCount=0;
         historyMs[pingCount++%historyMs.length]=(int)value;
         netAge=time();pingMs=value;slowPeer=who;
@@ -758,6 +760,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(!identifying)net.send("PINGCAL "+t);
         }
         if(!daylight()||!day.enabled)return;
+        if(fieldLog!=null&&day.fix<=t&&t-day.fix<=Daylight.MAXAGE)fieldLog.accuracy(day.fix,day.err);
         if(clockGood()&&t-lastGridSend>=400){
             String packet=day.packet(t,dayOffset);
             if(packet!=null){if(id==0&&screen==Screen.ROOM&&daylight())net.send("SCALE "+Math.round(day.cos*1000));net.send(packet);lastGridSend=t;}
@@ -1212,10 +1215,76 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         Integer ref=sounds.get(Gun.ALL[index].sound);
         if(ref!=null)audio.play(ref,amp*(1-Math.max(0,pan)),amp*(1+Math.min(0,pan)),0,0,1);
     }
+    private static final String LOG_ENABLED="fieldLogEnabled", LOG_ROWS="fieldLogRows";
+    int[] batterySample(){
+        try{
+            Intent b=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if(b!=null){
+                int level=b.getIntExtra(BatteryManager.EXTRA_LEVEL,-1),scale=b.getIntExtra(BatteryManager.EXTRA_SCALE,-1);
+                return new int[]{level>=0&&scale>0?Math.round(100f*level/scale):-1,
+                    b.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,-1)};
+            }
+        }catch(RuntimeException ignored){}
+        return new int[]{-1,-1};
+    }
+    void startLog(){
+        if(!getPreferences(0).getBoolean(LOG_ENABLED,false))return;
+        int[] b=batterySample();
+        fieldLog=new FieldLog(time(),b[0],b[1]);
+    }
+    void transitionLog(Screen next){
+        if(next==Screen.BATTLE){
+            if(screen!=Screen.BATTLE)startLog();
+        }else if(next!=Screen.RESULTS){
+            interruptLog(next==Screen.HOME?"keluar":"dihentikan");
+        }
+    }
+    void connectionLost(){
+        interruptLog("koneksi hilang");
+        home();
+    }
+    void interruptLog(String reason){
+        finishLog("Ronde tidak selesai • "+reason);
+    }
+    void finishLog(String label){
+        if(fieldLog==null)return;
+        int[] b=batterySample();
+        String row=label+" • "+fieldLog.finish(time(),Room.SHORT[mode],id==0,b[0],b[1]);
+        fieldLog=null;
+        SharedPreferences prefs=getPreferences(0);
+        String[] old=prefs.getString(LOG_ROWS,"").split("\n\n");
+        StringBuilder rows=new StringBuilder(row);
+        for(int i=0;i<Math.min(19,old.length);i++)if(!old[i].isEmpty())rows.append("\n\n").append(old[i]);
+        prefs.edit().putString(LOG_ROWS,rows.toString()).apply();
+    }
+    void logMenu(){
+        SharedPreferences prefs=getPreferences(0);
+        boolean active=prefs.getBoolean(LOG_ENABLED,false);
+        String rows=prefs.getString(LOG_ROWS,"");
+        String report="Pijar Arena • "+Build.MANUFACTURER+" "+Build.MODEL+" • Android "+Build.VERSION.RELEASE+"\n\n"+rows;
+        AlertDialog.Builder menu=new AlertDialog.Builder(this).setTitle("Catatan uji • "+(active?"aktif":"mati"))
+            .setMessage("20 ronde multiplayer terakhir, termasuk yang tidak selesai. Estimasi lokal belum dikonfirmasi host. Tanpa koordinat. Mematikan pencatatan tidak menghapus riwayat. Tanda — berarti data tidak tersedia.\n\n"+
+                (rows.isEmpty()?"Belum ada ronde tercatat.":report))
+            .setPositiveButton(active?"Matikan":"Aktifkan",(d,i)->{
+                prefs.edit().putBoolean(LOG_ENABLED,!active).apply();
+                say(active?"Catatan uji mati":"Catatan uji aktif");
+            });
+        if(!rows.isEmpty()){
+            menu.setNeutralButton("Bagikan",(d,i)->{
+                Intent send=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,report);
+                try{startActivity(Intent.createChooser(send,"Bagikan catatan uji"));}
+                catch(ActivityNotFoundException e){say("Tidak ada aplikasi berbagi");}
+            });
+            menu.setNegativeButton("Hapus",(d,i)->overlay.post(()->message("Hapus semua catatan uji?",
+                "Statistik karier tetap tersimpan.","Hapus",()->prefs.edit().remove(LOG_ROWS).apply())));
+        }else menu.setNegativeButton("Tutup",null);
+        dialogShow(menu);
+    }
     void recordRound(){
         SharedPreferences prefs=getPreferences(0);
         int[] v=figures[id];boolean won=winner>=0&&winnerIsMe();
         int matches=prefs.getInt("matches12",0)+1;
+        finishLog("Ronde "+matches);
         int xp=prefs.getInt("xp12",0)+20+(won?20:0)+Math.min(30,3*v[0]+v[4]+2*objectives[id]);
         level=1+xp/120;
         String row=Room.SHORT[mode]+"   ·   "+(winner<0?"Seri":won?"Menang":"Kalah")+"   ·   "+v[0]+" KO   ·   "+v[7]+" pt";
@@ -1232,6 +1301,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(n==0)b.append("Selesaikan ronde pertama untuk menyimpan hasil di HP ini.");
         else for(int i=n;i>Math.max(0,n-10);i--)b.append(p.getString("round12_"+i%10,"")).append("\n");
         dialogShow(new AlertDialog.Builder(this).setTitle("Karier  /  "+rank()).setMessage(b.toString())
+            .setNegativeButton("Catatan uji",(d,i)->overlay.post(this::logMenu))
             .setPositiveButton("Tutup",null).setNeutralButton("Skin senjata",(d,i)->overlay.post(this::skinMenu)));
     }
     void skinMenu(){
@@ -1275,7 +1345,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(screen==Screen.ROOM&&net!=null)net.send("WAIT");
         super.onPause();
     }
-    @Override protected void onDestroy(){destroyed=true;if(dialog!=null)dialog.dismiss();overlay.removeCallbacks(temperature);disconnect();feed.shutdown();arms.shutdown();if(audio!=null)audio.release();super.onDestroy();}
+    @Override protected void onDestroy(){interruptLog("keluar");destroyed=true;if(dialog!=null)dialog.dismiss();overlay.removeCallbacks(temperature);disconnect();feed.shutdown();arms.shutdown();if(audio!=null)audio.release();super.onDestroy();}
     @Override public void onBackPressed(){back();}
     void requireCamera(Runnable r){
         if(permission()){r.run();return;}
@@ -1315,6 +1385,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(next!=Screen.BATTLE){consent=false;radar.reset();}
         if(next!=Screen.BATTLE&&next!=Screen.ROOM||next==Screen.ROOM&&!Room.outdoor(mode)&&!opt(16)&&Integer.bitCount(mask)<3)endDay();
         day.resetAim("Bidik satu tubuh");
+        transitionLog(next);
         screen=next;nextSync=0;sync.reset();lit=false;
         feed.roster(mask,roster,id,next==Screen.BATTLE&&needsLight()&&consent);zoomTo(1);detectorError="";cameraForPage();overlay.invalidate();
     }
@@ -1435,7 +1506,10 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(!background){
                 try{
                     Intent status=registerReceiver(null,new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
-                    if(status!=null)batteryTemp=status.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,-1);
+                    if(status!=null){
+                        batteryTemp=status.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,-1);
+                        if(fieldLog!=null)fieldLog.temperature(batteryTemp);
+                    }
                     PowerManager power=(PowerManager)getSystemService(POWER_SERVICE);
                     int level=Build.VERSION.SDK_INT>=29?power.getCurrentThermalStatus():0;
                     boolean hot=level>=3||batteryTemp>=430||thermal&&(level>=2||batteryTemp>=400);
@@ -2008,6 +2082,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             }
             if(items[0].equals("STATS")&&items.length==49){
                 for(int i=0;i<6;i++)for(int j=0;j<8;j++)figures[i][j]=Integer.parseInt(items[1+i*8+j]);
+                if(fieldLog!=null)fieldLog.stats(figures[id][1],figures[id][2]);
                 return;
             }
             if(screen==Screen.BATTLE){
@@ -2167,7 +2242,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(dialog!=null)dialog.dismiss();
         boolean create=opening;
         String code=reason.equals("invite")?"":serverUsed<0?"":routeText()+"\n";
-        home();
+        connectionLost();
         if(online&&!reason.equals("full")&&!reason.equals("lost")){
             String hint=create?"Ketuk Server di layar utama untuk mengganti jalur. Coba Pijar HTTPS atau Otomatis.":"Jika masih gagal, minta admin memilih Pijar HTTPS dan membagikan QR baru.";
             dialogShow(new AlertDialog.Builder(this).setTitle(reason.equals("invite")?"Ruang tidak ditemukan":"Koneksi online gagal")
@@ -2268,6 +2343,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         inspectAt=-10000;lastShot=flash=t;if(event!=2)clip--;sound(gun().sound);
         System.arraycopy(roundsAt,0,roundsAt,1,5);roundsAt[0]=t;vibrate(buzz[gunIndex]);
         boolean hit=wouldHit(other);
+        if(fieldLog!=null)fieldLog.attempt(hit);
         if(net!=null)net.send(hit?"SHOT "+aimed:"MISS");
         else if(hit)trainingHit(gun().power);
         if(clip==0){zoomTo(1);charging=t;sound("load");}
