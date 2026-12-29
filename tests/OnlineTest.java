@@ -115,6 +115,7 @@ public final class OnlineTest {
                 p[0].next("S 0 7 7 ");p[0].room.send("START");
                 for(Player x:p)x.next("S 1 7 7 ");
                 Thread.sleep(3120);
+                p[1].room.send("DETAIL 1");
                 p[1].room.send("PINGCAL 155");p[1].next("CAL 155 ");
                 for(int i=0;i<3;i++){
                     p[i].room.send("G "+(i==2?650:664)+" "+(i==1?612:600)+" 30 "+Daylight.phase(Room.now()));
@@ -122,6 +123,7 @@ public final class OnlineTest {
                 }
                 p[0].room.send("SHOT 2");p[0].room.send("SHOT 1");
                 for(Player x:p)x.next("HIT 0 10 1");
+                p[1].next("IMPACT 0 0");
                 ensure(p[0].room.match.hp[1]==80&&p[0].room.match.hp[2]==100);
                 System.out.println("Three clients over local WSS: new daylight protocol, 3-way GPS exchange, ally blocked, enemy HP synchronized");
             }finally{for(Player x:p)x.room.close();}
@@ -142,6 +144,7 @@ public final class OnlineTest {
                 guest.room.internet(false,code,new Relay(mismatch,good),-1);
                 guest.next("ROOM 1");guest.next("RULE 0 0 60000 0 0 1 0");admin.next("S 0 3 ");
                 admin.room.send("SET 1 90000 3 1 1 1");guest.next("RULE 1 1 ");
+                admin.room.send("DETAIL 1");
                 guest.room.link.channel.socket.close();
                 guest.next("LINKDOWN");guest.next("PATH 1 ");guest.next("ROOM 1");guest.next("RULE 1 1 ");
                 admin.room.send("LREADY 0 001 1");guest.room.send("LREADY 0 002 1");
@@ -153,7 +156,7 @@ public final class OnlineTest {
                 admin.room.send("PULSE 1 0 30");guest.next("LIGHT 1 0 0 30");
                 Thread.sleep(Math.max(0,base+860-Room.now()));
                 guest.room.send("PULSE 1 1 60");admin.next("LIGHT 1 1 1 60");
-                guest.room.send("SHOT 0");admin.next("HIT 1 ");guest.next("HIT 1 ");
+                guest.room.send("SHOT 0");admin.next("HIT 1 ");guest.next("HIT 1 ");admin.next("IMPACT 1 0");
                 ensure(admin.room.match.mask()==3&&admin.room.match.hp[0]==80);
                 System.out.println("WSS: hostname verification, fallback, fragmented frames, ping/pong, reconnection of both peers, optical receipts and scoring OK");
             }finally{admin.room.close();guest.room.close();denied.room.close();}

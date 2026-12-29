@@ -305,6 +305,20 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     final long[] blindEnd=new long[6],stallEnd=new long[6];
     long trainingRocket,deathUntil;
     int killer=-1;
+    boolean showImpact;
+    int impactBy=-1,impactGun=-1;
+    void clearImpact(){impactBy=impactGun=-1;}
+    boolean visibleImpact(){return showImpact&&event!=3&&!has(16)&&!blind();}
+    String impactText(){
+        if(!visibleImpact()||impactBy<0||time()-lastDamage>=1800)return "";
+        return Gun.valid(impactGun)?"Kena  •  "+player(impactBy)+" / "+Gun.ALL[impactGun].name:
+            "Kena  •  "+player(impactBy);
+    }
+    String killerText(){
+        if(killer<0)return "";
+        String gun=visibleImpact()&&killer==impactBy&&Gun.valid(impactGun)?" / "+Gun.ALL[impactGun].name:"";
+        return "Dikalahkan "+player(killer)+gun+"    •    ";
+    }
     boolean blind(){return blindEnd[me()]>time();}
     boolean stalled(){return stallEnd[id]>time();}
     boolean defeated(){
@@ -469,6 +483,10 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(name.equals("cueBuzz"))cueBuzz=!cueBuzz;
             if(name.equals("quiet"))quiet=!quiet;
             if(name.equals("pingGraph"))showPing=!showPing;
+            if(name.equals("impact")||name.equals("defaults")&&showImpact){
+                showImpact=!showImpact;clearImpact();
+                if(net!=null)net.send(showImpact?"DETAIL 1":"DETAIL 0");
+            }
             if(name.equals("dark"))brightness=Math.max(60,brightness-10);
             if(name.equals("bright"))brightness=Math.min(100,brightness+10);
             if(name.equals("thin"))opacity=changePanel(-1);
@@ -486,6 +504,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(name.equals("finishDisplay"))tuning=false;
             showGun();
             getPreferences(0).edit().putInt("light5",brightness).putInt("panel123",opacity).putBoolean("ping123",showPing)
+                .putBoolean("showImpact",showImpact)
                 .putInt("size8",buttonSize).putInt("sight8",sight).putBoolean("left8",leftHand)
                 .putBoolean("labels8",showLabels).putBoolean("model8",showWeapon).putBoolean("quiet10",quiet).putBoolean("cueBuzz",cueBuzz)
                 .putBoolean("aimShapes",aimShapes).apply();
@@ -1182,6 +1201,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         brightness=getPreferences(0).getInt("light5",100);
         int previous=getPreferences(0).getInt("alpha6",35);
         opacity=getPreferences(0).getInt("panel123",previous==35?10:previous);
+        showImpact=getPreferences(0).getBoolean("showImpact",false);
         showPing=getPreferences(0).getBoolean("ping123",true);
         level=1+getPreferences(0).getInt("xp12",0)/120;
         arms.skin=getPreferences(0).getInt("skin12",0);
@@ -1924,7 +1944,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                 if(relinking){relinking=false;say("Terhubung lagi  •  "+routeText());}
                 overlay.invalidate();return;
             }
-            if(items[0].equals("LINKDOWN")){serverBackup=-1;clearTrials();
+            if(items[0].equals("LINKDOWN")){clearImpact();serverBackup=-1;clearTrials();
                 clockAt=nextClock=0;day.grid.clear();day.resetAim("Menyambung…");relinking=true;resetPing();trigger=false;aimed=-1;aimBox=null;lit=false;feed.matchStart=-1;feed.signals.reset();
                 feed.lamp(false);sync.reset();nextSync=0;say("Menyambung ulang…");return;
             }
@@ -1934,9 +1954,11 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                 if(id==0){pin=items[2];addresses=items[3].split(",");nearbyAddress=online&&items.length==5&&Nearby.local(items[4])?items[4]:"";makeCode(0);}
                 else if(!online)getPreferences(0).edit().putString("address",address).apply();
                 mask=1|(1<<id);stage=0;gotoPage(Screen.ROOM);sound("tag");
+                if(showImpact)net.send("DETAIL 1");
                 restoreLobby();return;
             }
             if(id<0)return;
+            if(items[0].equals("ROOM")&&showImpact)net.send("DETAIL 1");
             if(items[0].equals("REFSTATE")&&items.length==3&&!online){
                 hasRef=items[1].equals("1");refConsents=Integer.parseInt(items[2]);overlay.invalidate();return;
             }
@@ -2100,7 +2122,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                         zoomTo(1);say("Senjata baru  •  "+gun().name);sound("load");return;
                     case "SAVED":{
                         int k=Integer.parseInt(items[2]);
-                        if(k==id){killer=-1;deathUntil=0;say(Integer.parseInt(items[1])==id?"Second Chance  •  25 HP":"Diselamatkan "+player(Integer.parseInt(items[1])));}
+                        if(k==id){clearImpact();killer=-1;deathUntil=0;say(Integer.parseInt(items[1])==id?"Second Chance  •  25 HP":"Diselamatkan "+player(Integer.parseInt(items[1])));}
                         if(k==assistTarget){assistTarget=-1;say("Berhasil menolong "+player(k));}
                         return;
                     }
@@ -2176,10 +2198,21 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                 bag=Integer.parseInt(items[7+id])&15;
                 return;
             }
+            if(items[0].equals("IMPACT")){
+                // Optional suffix to a received HIT. Ignore unsolicited or stale details.
+                if(screen==Screen.BATTLE&&showImpact&&impactBy>=0&&impactGun<0&&time()-lastDamage<1800
+                        &&line.matches("IMPACT [0-5] [0-9]")&&line.charAt(7)-48==impactBy){
+                    int gun=line.charAt(9)-48;
+                    if(Gun.valid(gun))impactGun=gun;
+                }
+                return;
+            }
             if(items[0].equals("HIT")&&items.length==4&&screen==Screen.BATTLE){
                 int who=Integer.parseInt(items[1]),points=Integer.parseInt(items[2]);
                 if(who==id){feedback=time();tagValue=points;sound("tag");vibrate(26);}
                 else if(Integer.parseInt(items[3])==me()){lastDamage=time();sound("ouch");vibrate(60);
+                    clearImpact();
+                    if(visibleImpact()&&who>=0&&who<6)impactBy=who;
                     if(who==aimed&&aimBox!=null&&time()-aimBox.stamp<360){
                         panAt=time();float u=(aimBox.l+aimBox.r)*.5f;aimDir=u<.46f?0:u>.54f?2:1;
                     }else aimDir=-1;}
@@ -2264,11 +2297,13 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     boolean canStart(){return teamsOk()&&ready==mask&&(!daylight()||dayGood()&&missingGPS()<0);}
     long left(){return remaining-(time()-lastSnapshot);}
     void down(int who){
+        clearImpact();
         assistTarget=-1;activeUntil=decoy=slipping=0;killer=who;downWall=time();deathUntil=time()+respawn;trigger=editHud=tuning=outdoor=calMotion=false;toastEnd=0;
         overlay.clearTouch();zoomTo(1);lit=false;feed.lamp(false);
         rocketEnd=0;trackMotion(false);
     }
     void resetPlay(){
+        clearImpact();
         buzzTarget=-1;nextAimBuzz=0;lastZoneBuzz=-10000;
         Arrays.fill(zones,null);Arrays.fill(zoneDone,0);
         if(screen==Screen.PRACTICE){if(skill>=27||skill==15||skill==19||skill==26)skill=0;event=hot=-1;returnNeed=-1;extraBomb=0;Arrays.fill(buff,0);}

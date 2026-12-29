@@ -948,6 +948,7 @@ public final class Room implements Closeable {
         synchronized void remove(int id,Receiver p){
             if(id<=0||players[id]!=p)return;
             if(zones[id]!=null)finishZone(zones[id],-1,0);
+            wantsImpact[id]=false;
             players[id]=null;mapConsent&=~(1<<id);if(!refCode.isEmpty())notifyRef();resetTrials();ready&=~(1<<id);fieldGrid.forget(id);
             calEnds=0;
             if(stage==1&&mode==ESCORT&&(vips&1<<id)!=0){
@@ -1043,8 +1044,19 @@ public final class Room implements Closeable {
             Arrays.fill(quietUntil,0);
             field=outdoor(mode)?new FieldGame(this):null;
         }
+        // Optional per-recipient detail. HIT and DOWN keep their original wire format.
+        final boolean[] wantsImpact=new boolean[6];
+        void impact(int source,int victim,int weapon){
+            if(!Gun.valid(weapon))return;
+            for(int i=0;i<players.length;i++)
+                if(wantsImpact[i]&&players[i]!=null&&slot(i)==victim)
+                    players[i].onEvent("IMPACT "+source+" "+weapon);
+        }
         synchronized void command(int id,String msg,long ts){
             if(id<0||id>5||players[id]==null)return;
+            if(msg.equals("DETAIL 1")||msg.equals("DETAIL 0")){
+                wantsImpact[id]=msg.endsWith("1");return;
+            }
             if(local&&!refCode.isEmpty()&&msg.matches("MAPOK [01]")&&stage==0){
                 if(msg.endsWith("1"))mapConsent|=1<<id;else mapConsent&=~(1<<id);
                 notifyRef();return;
@@ -1293,13 +1305,18 @@ public final class Room implements Closeable {
                 hp[id]=Math.max(1,hp[id]-25);players[id].onEvent("WARN 3");
             }else if(!hostile(id,other)&&opt(4)&&split(mode)){
                 hp[other]=Math.max(1,hp[other]-gun.power/2);broadcast("HIT "+id+" 0 "+other);
-            }else damage(id,other,mode==CHAMBER?500:field!=null&&field.revenge[id]>ts?gun.power*5/4:gun.power,ts);
+                impact(id,other,kit[id]);
+            }else damage(id,other,mode==CHAMBER?500:field!=null&&field.revenge[id]>ts?gun.power*5/4:gun.power,ts,true,kit[id]);
             cycle(ts);
         }
         void damage(int id,int other,int power,long ts){
             damage(id,other,power,ts,true);
         }
         void damage(int id,int other,int power,long ts,boolean reflectable){
+            damage(id,other,power,ts,reflectable,-1);
+        }
+        // Capture the gun before report() advances the shooter's loadout in Gun Game.
+        void damage(int id,int other,int power,long ts,boolean reflectable,int weapon){
             if(id<0||id>5)return;
             int team=slot(id);
             if(!valid(id,other)||team==other||players[id]==null)return;
@@ -1366,6 +1383,7 @@ public final class Room implements Closeable {
             }
             scores[team]+=points;contribution[id]+=points;teamScore[sideOf(id)]+=points;
             broadcast("HIT "+id+" "+points+" "+other);
+            impact(id,other,weapon);
             if(reflected&&hp[team]>1&&ts>=shield[team]&&guard[team]<=ts){
                 int n=Math.min(hp[team]-1,Math.max(1,damage*3/10));
                 if(players[mirrorOwner[other]]!=null)defender=mirrorOwner[other];

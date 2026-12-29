@@ -365,6 +365,11 @@ class Test{
       a.escape.reset(900);a.escape.steps=3;a.escape.taps=1;a.rocketFrom=1;a.rocketEnd=14900;
       draw(arena,"MISSILE");a.screen=MainActivity.Screen.PRACTICE;draw(arena,"MISSILE2");a.screen=MainActivity.Screen.BATTLE;
       a.rocketEnd=0;
+      if(a.showImpact)throw new AssertionError("Hit info must default off");
+      a.showImpact=true;a.impactBy=1;a.impactGun=7;a.lastDamage=a.lastSnapshot=a.time();
+      a.leftInFilm=a.duration-5000;draw(arena,"IMPACT");a.leftInFilm=102000;
+      a.safe[a.me()]=1300;a.killer=1;a.deathUntil=a.time()+1300;draw(arena,"IMPACTKO");
+      a.deathUntil=0;a.safe[a.me()]=0;a.showImpact=false;a.clearImpact();a.lastDamage=-10000;
       a.leftHand=true;a.sight=3;a.buttonSize=110;a.showWeapon=a.showLabels=false;a.skill=5;draw(arena,"CUSTOM");
       a.stallEnd[a.id]=a.time()+2100;draw(arena,"MACET");a.stallEnd[a.id]=0;
       a.blindEnd[a.me()]=a.time()+1700;draw(arena,"GELAP");a.blindEnd[a.me()]=0;
