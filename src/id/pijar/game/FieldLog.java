@@ -2,7 +2,7 @@ package id.pijar.game;
 
 import java.util.Locale;
 
-/** One completed multiplayer round. Only scalar accuracy enters this accumulator. */
+/** One multiplayer round, including an interrupted round. Only scalar accuracy enters this accumulator. */
 final class FieldLog {
     static final class Metric {
         long sum;
@@ -35,6 +35,12 @@ final class FieldLog {
         lastFix=fix;
         gps.add(tenths);
     }
+    // The host sends STATS only at the end. Never count bomb/skill HIT packets as shots.
+    private int attempts,predicted;
+    void attempt(boolean onTarget){
+        attempts++;
+        if(onTarget)predicted++;
+    }
     void stats(int fired,int landed){
         if(fired<0||landed<0||landed>fired)return;
         shots=fired;
@@ -42,10 +48,15 @@ final class FieldLog {
     }
     static String decimal(double x){return String.format(Locale.ROOT,"%.1f",x);}
     static String percent(int p){return p>=0&&p<=100?p+"%":"—";}
+    private String shootingSummary(){
+        if(shots>=0)return "Tembakan / kena  "+shots+" / "+hits+(shots>0?" ("+decimal(100.*hits/shots)+"%)":"");
+        if(attempts==0)return "Tembakan / kena  —";
+        return "Estimasi lokal (tembakan / kena)  "+attempts+" / "+predicted;
+    }
     String finish(long now,String mode,boolean host,int battery,int temp){
         temperature(temp);
         return mode+" • "+(host?"Host":"Tamu")+" • "+Math.max(0,now-start)/1000+" dtk (termasuk jeda)"
-            +"\nTembakan / kena  "+(shots<0?"—":shots+" / "+hits+(shots>0?" ("+decimal(100.*hits/shots)+"%)":""))
+            +"\n"+shootingSummary()
             +"\nPing "+(host?"ke tamu":"ke host")+" rata-rata / maks  "+ping.summary(1,"ms")
             +"\nGalat GPS rata-rata / maks  "+gps.summary(10,"m")
             +"\nBaterai  "+percent(initial)+" → "+percent(battery)
