@@ -810,13 +810,55 @@ final class Arena extends View {
         button("fieldBack","Selesai",c,h-39,Math.min(w-40,342),44,0);
     }
     float hand(float x){return a.leftHand?w-x:x;}
-    int aimColor(){
-        switch(a.aimState()){
+    int aimColor(int state){
+        switch(state){
             case MainActivity.AIM_READY:return RED;
             case MainActivity.AIM_FRIEND:return SKY;
             case MainActivity.AIM_SHIELD:return 0xffce8aff;
             case MainActivity.AIM_WAIT:return 0xffffce48;
             default:return WHITE;
+        }
+    }
+    // Status changes only the outline. The centre stays at the existing aim point.
+    void battleSight(int state,float d,boolean scoped){
+        int col=aimColor(state);
+        if(a.aimShapes&&state!=MainActivity.AIM_NONE){
+            statusSight(state,Math.max(14,Math.min(24,d)),col);
+        }else if(scoped){
+            circle(c,cy,3.1f,INK2,0);circle(c,cy,2.3f,col,0);
+        }else reticle(a.sight,c,cy,d,col);
+    }
+    void statusSight(int state,float r,int col){
+        for(int pass=0;pass<2;pass++){
+            int k=pass==0?0xe7091021:col;
+            float stroke=pass==0?5:2.4f;
+            switch(state){
+                case MainActivity.AIM_READY:
+                    for(int side=-1;side<=1;side+=2){
+                        edge(c,cy-r,c+side*r,cy,k,stroke);
+                        edge(c+side*r,cy,c,cy+r,k,stroke);
+                    }
+                    break;
+                case MainActivity.AIM_WAIT:
+                    for(int j=0;j<4;j++)arc(c,cy,r,15+j*90,60,k,stroke);
+                    break;
+                case MainActivity.AIM_FRIEND:
+                    for(int j=0;j<2;j++){
+                        float y=cy-r*(1-j*.52f);
+                        edge(c-r*.85f,y+r*.48f,c,y,k,stroke);
+                        edge(c,y,c+r*.85f,y+r*.48f,k,stroke);
+                    }
+                    break;
+                case MainActivity.AIM_SHIELD:
+                    for(int side=-1;side<=1;side+=2){
+                        float x=c+side*r*.82f;
+                        edge(c,cy-r,x,cy-r*.68f,k,stroke);
+                        edge(x,cy-r*.68f,x,cy+r*.34f,k,stroke);
+                        edge(x,cy+r*.34f,c,cy+r,k,stroke);
+                    }
+                    break;
+            }
+            circle(c,cy,pass==0?3.6f:2.1f,k,0);
         }
     }
     void reticle(int style,float x,float y,float d,int col){
@@ -851,7 +893,11 @@ final class Arena extends View {
         toggle("labels","Label tombol",a.showLabels,r,ty+gap,ww);
         toggle("model","Model senjata",a.showWeapon,r,ty+2*gap,ww);
         float by=y+height-(land?114:130),full=width-36,unit=(full-(land?130:86))/4;
-        left("Bidikan",l,by,15,IVORY,bold,80);
+        float shapeWidth=full-4*unit-6;
+        button("aimShapes","",l+shapeWidth/2,by,shapeWidth,42,a.aimShapes?0:3);
+        int shapeInk=a.aimShapes?INK:IVORY;
+        mid("Bentuk",l+shapeWidth/2,by-8,13,shapeInk,bold,shapeWidth-6);
+        mid(a.aimShapes?"AKTIF":"MATI",l+shapeWidth/2,by+8,11,shapeInk,bold,shapeWidth-6);
         for(int j=0;j<4;j++){
             float center=x+width-18-(3.5f-j)*unit;
             boolean sel=j==a.sight;
@@ -1602,7 +1648,7 @@ final class Arena extends View {
                 edge(c-sz,cy+off,c+sz,cy+off,ink,1.2f);
             }
         }
-        circle(c,cy,3.1f,INK2,0);circle(c,cy,2.3f,aimColor(),0);
+        battleSight(a.aimState(),16,true);
     }
     // Cosmetic only. USE starts the motion; BLAST remains authoritative.
     final float[] projected=new float[4];
@@ -2098,6 +2144,7 @@ final class Arena extends View {
         hud(demo,me);
         if(!demo&&!scoped&&!count&&!a.incoming()&&Room.outdoor(a.mode))radar();
         Vision.Box b=a.aimBox;
+        int sightState=scoped?MainActivity.AIM_NONE:a.aimState();
         if(a.event!=3&&b!=null&&(b.confidence>0||b.id>=0)&&!a.impaired()&&!scoped&&now-b.stamp<395&&!count&&r==0){
             float vw=getWidth()/s,vh=getHeight()/s;
             float bw=Math.max(vw,vh*a.feed.imageRatio),bh=Math.max(vh,vw/a.feed.imageRatio);
@@ -2105,7 +2152,7 @@ final class Arena extends View {
             float right=Math.min(w-14,c+(b.r-.5f)*bw),bt=Math.min(h-(land?74:162),cy+(b.b-.5f)*bh);
             if(right-l>20&&bt-u>27){
                 brackets(l,u,right,bt,12,0xc5071328,4);
-                brackets(l,u,right,bt,12,aimColor(),2);
+                brackets(l,u,right,bt,12,aimColor(sightState),2);
             }
         }
         if(count){
@@ -2114,9 +2161,8 @@ final class Arena extends View {
             label(""+(int)Math.ceil((ms-a.duration)/1000f),c,cy-1,49,IVORY);
         }else{
             if(!a.blind()&&!scoped&&r==0){
-                int aim=aimColor();
                 float d=(a.gunIndex==6?19:a.gunIndex==4||a.gunIndex==8?29:23)+(locked&&a.event!=3?-4:0)+kick*5+a.instability()*9;
-                reticle(a.sight,c,cy,d,aim);
+                battleSight(sightState,d,false);
             }
             if(!a.blind()&&now-a.feedback<400){
                 float y=cy-11-(now-a.feedback)*.053f;

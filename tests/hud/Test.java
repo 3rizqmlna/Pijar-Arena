@@ -187,7 +187,43 @@ class Canvas{
     void drawBitmap(com.google.zxing.common.BitMatrix m,Object unused,RectF r,Paint p){int n=m.getWidth();BufferedImage b=new BufferedImage(n,n,1);for(int j=0;j<n;j++)for(int i=0;i<n;i++)b.setRGB(i,j,m.get(i,j)?0xff071219:0xffffffff);g.drawImage(b,(int)r.x,(int)r.y,(int)r.w,(int)r.h,null);}
 }
 class Test{
+ // A binary mask ignores hue. Identical outlines in different colours must fail.
+ static BitSet sightMask(Arena arena,int state,boolean scope,boolean reference){
+    BufferedImage img=new BufferedImage(80,80,BufferedImage.TYPE_INT_RGB);
+    arena.g=new Canvas(img);arena.g.drawColor(0xff000000);
+    arena.c=arena.cy=40;
+    if(!reference)arena.battleSight(state,16,scope);
+    else if(scope){
+        arena.circle(40,40,3.1f,Arena.INK2,0);
+        arena.circle(40,40,2.3f,arena.aimColor(state),0);
+    }else arena.reticle(arena.a.sight,40,40,16,arena.aimColor(state));
+    BitSet pixels=new BitSet();
+    for(int y=0;y<80;y++)for(int x=0;x<80;x++)if((img.getRGB(x,y)&0xffffff)!=0)pixels.set(y*80+x);
+    arena.g.g.dispose();
+    return pixels;
+ }
+ static void testSights(){
+    MainActivity a=new MainActivity();Arena ar=new Arena(a);
+    if(a.aimShapes)throw new AssertionError("Shapes must be opt-in");
+    for(boolean scope:new boolean[]{false,true})for(int style=0;style<4;style++){
+        a.sight=style;
+        Set<BitSet> shapes=new HashSet<>();
+        for(int state:new int[]{MainActivity.AIM_NONE,MainActivity.AIM_READY,MainActivity.AIM_WAIT,
+                MainActivity.AIM_FRIEND,MainActivity.AIM_SHIELD}){
+            a.aimShapes=false;
+            BitSet original=sightMask(ar,state,scope,true);
+            if(!original.equals(sightMask(ar,state,scope,false)))throw new AssertionError("Original sight changed");
+            a.aimShapes=true;
+            BitSet shape=sightMask(ar,state,scope,false);
+            if(state==MainActivity.AIM_NONE){
+                if(!original.equals(shape))throw new AssertionError("Idle sight changed");
+            }else if(!shape.get(40*80+40)||!shapes.add(shape))throw new AssertionError("Missing centre or duplicate shape");
+        }
+    }
+    System.out.println("Opt-in sights: four distinct silhouettes, centre, idle and original styles with and without scope OK");
+ }
  public static void main(String[] args)throws Exception{
+    testSights();
     MainActivity a=new MainActivity();Arena arena=new Arena(a);
     a.screen=MainActivity.Screen.HOME;
     if(args.length>0&&args[0].equals("gps")){
@@ -335,7 +371,9 @@ class Test{
       a.safe[a.me()]=1500;a.killer=1;a.deathUntil=a.time()+1550;draw(arena,"DEAD");a.deathUntil=0;a.safe[a.me()]=0;
       int health=a.hp[a.me()];a.hp[a.me()]=0;draw(arena,"KO");a.hp[a.me()]=health;
       a.leftHand=false;a.sight=0;a.buttonSize=100;a.showWeapon=a.showLabels=true;
-      a.aimed=-1;a.aimBox=null;a.lock=false;a.tuning=true;draw(arena,"DISPLAY");a.tuning=false;
+      a.aimed=-1;a.aimBox=null;a.lock=false;a.tuning=true;draw(arena,"DISPLAY");
+      if(!arena.areas.containsKey("aimShapes")||arena.areas.get("aimShapes").w<=0)throw new AssertionError("Shape toggle");
+      a.aimShapes=true;draw(arena,"checkShapes");a.aimShapes=false;a.tuning=false;
       a.editHud=true;a.id=-1;a.screen=MainActivity.Screen.HOME;
       draw(arena,"EDITOR");
       Deck deck=arena.deck;Deck.Key fire=deck.get("fire");
