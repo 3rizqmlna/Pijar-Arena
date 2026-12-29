@@ -41,7 +41,7 @@ void main(){
     else if(kind>1.5){base=vec3(.406,.434,.436);metal=.96;}
     else if(kind>.5){base=vec3(.175,.199,.21);metal=.86;}
     if(skin>.5 && kind<1.5){
-        vec3 enamel=skin<1.5 ? vec3(.065,.195,.41) : skin<2.5 ? vec3(.51,.232,.123) : vec3(.64,.72,.78);
+        vec3 enamel=skin<1.5 ? vec3(.065,.195,.41) : skin<2.5 ? vec3(.51,.232,.123) : skin<3.5 ? vec3(.64,.72,.78) : skin<4.5 ? vec3(.055,.39,.78) : vec3(.83,.19,.055);
         float band=step(.86,fract(local.z*.62+local.y*.47));
         base=mix(base,enamel,(kind>.5?.82:.44)-band*.26);
     }

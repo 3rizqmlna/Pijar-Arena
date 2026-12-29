@@ -259,7 +259,13 @@ class MainActivity{
        u.tick+=2000;check(u.killerText().contains("Revolver"));
        u.receive("LINKDOWN");check(!u.killerText().contains("Revolver"));
        u.event=3;u.receive("HIT 1 10 0");u.receive("IMPACT 1 0");check(u.impactText().isEmpty());
-       u.event=-1;u.resetPlay();check(u.impactBy<0&&u.killerText().isEmpty());
+       u.event=-1;
+       for(int mode:new int[]{Room.TRAITOR,Room.CONTRACT}){
+           u.mode=mode;u.showImpact=true;u.receive("HIT 1 10 0");u.receive("IMPACT 1 0");
+           u.receive("DOWN 0 1");u.headlineEvent(1,0,1,0);
+           check(u.impactText().isEmpty()&&u.killerText().isEmpty()&&u.news[0].isEmpty());
+       }
+       u.resetPlay();check(u.impactBy<0&&u.killerText().isEmpty());
        System.out.println("Victim HUD: off, legacy host, invalid sender, timeout, KO, blackout and reset OK");
    }
    static void cues(){

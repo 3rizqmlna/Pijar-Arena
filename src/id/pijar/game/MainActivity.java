@@ -118,13 +118,28 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     float shake,baseline=1,sensePeak;
     long pingMs=-1;
     FieldLog fieldLog;
+    FieldKit.Aim practiceAim=new FieldKit.Aim();
+    final FieldKit.Effects effects=new FieldKit.Effects();
+    final FieldKit.Replay replay=new FieldKit.Replay();
+    FieldKit.Network roundNetwork=new FieldKit.Network();
+    FieldKit.Cup cup;
+    int replayConsent,roundDown,initialGun,roundPlayers,peakTemp;
+    long lastDownAt=-10000;
+    String lastSummary="";
+    long roundStart;
+    boolean pendingCup,localReplay;
+    String route132(){return !online?"Wi-Fi lokal":serverUsed==5?"Online • jalur Wi-Fi":"Online";}
+    int effectsLevel(){return saving()||effects.reduced?0:quality;}
     boolean showPing=true;
     final int[] historyMs=new int[18];
     int pingCount,slowPeer=-1;
     void resetPing(){pingCount=0;slowPeer=-1;pingMs=-1;netAge=0;}
     void recordPing(long value,int who){
         if(value<0||value>30000)return;
-        if(fieldLog!=null&&!paused&&!background)fieldLog.ping((int)value);
+        if(!paused&&!background&&screen==Screen.BATTLE){
+            roundNetwork.add((int)value);
+            if(fieldLog!=null)fieldLog.ping((int)value);
+        }
         if(time()-netAge>4300)pingCount=0;
         historyMs[pingCount++%historyMs.length]=(int)value;
         netAge=time();pingMs=value;slowPeer=who;
@@ -284,6 +299,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         return (serverUsed==5?"Wi-Fi cepat":calCount<3?"Mengukur":lo>700?"Lambat":hi>300||hi-lo>145?"Fluktuatif":"Stabil")+"  •  "+roundTrip+" ms";
     }
     void headlineEvent(int who,int target,int stamp,int bonus){
+        if(Room.secret(mode))return;
         for(int i=2;i>0;i--){news[i]=news[i-1];newsAt[i]=newsAt[i-1];}
         newsAt[0]=time();news[0]=player(who)+"   ›   "+(mode==Room.CLASSIC?target==0?"Biru":"Merah":player(target))+(bonus==1?"  +50":"");
         if(stamp>0&&(stamp==1||id==who)){series=stamp;streakEnd=time()+1500;}
@@ -308,14 +324,14 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     boolean showImpact;
     int impactBy=-1,impactGun=-1;
     void clearImpact(){impactBy=impactGun=-1;}
-    boolean visibleImpact(){return showImpact&&event!=3&&!has(16)&&!blind();}
+    boolean visibleImpact(){return showImpact&&!Room.secret(mode)&&event!=3&&!has(16)&&!blind();}
     String impactText(){
         if(!visibleImpact()||impactBy<0||time()-lastDamage>=1800)return "";
         return Gun.valid(impactGun)?"Kena  •  "+player(impactBy)+" / "+Gun.ALL[impactGun].name:
             "Kena  •  "+player(impactBy);
     }
     String killerText(){
-        if(killer<0)return "";
+        if(killer<0||Room.secret(mode))return "";
         String gun=visibleImpact()&&killer==impactBy&&Gun.valid(impactGun)?" / "+Gun.ALL[impactGun].name:"";
         return "Dikalahkan "+player(killer)+gun+"    •    ";
     }
@@ -799,7 +815,9 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     }
     void trialTick(){
         if(asker>=0&&time()>=askEnd){asker=-1;overlay.clearTouch();overlay.invalidate();}
-        if(waiting>=0&&time()>=waitEnd)trialReport("Tak ada balasan. Cek koneksi dan versi kedua HP.");
+        if(waiting>=0&&time()>=waitEnd){
+            practiceAim.timeout++;trialReport("Tak ada balasan. Cek koneksi dan versi kedua HP.");
+        }
     }
     void trialReply(boolean yes){
         int k=asker;asker=-1;overlay.clearTouch();overlay.invalidate();
@@ -812,7 +830,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         checkLobby();
         int k=trialTarget();
         if(daylight()&&(lastCheckFrame==null||!lastCheckFrame.sameObservation(feed.target)))k=-1;
-        if(k<0||!tap.equals("aimTest"+k)){trialReport("Bidikan berubah. Bidik satu pemain lagi.");return;}
+        if(k<0||!tap.equals("aimTest"+k)){practiceAim.noLock++;trialReport("Tanpa kunci tercatat • Bidik ulang");return;}
         trialCode=(trialCode%99999999)+1;waiting=k;waitEnd=time()+12000;trialNext=time()+1500;
         Vision.Box capture=daylight()?lastCheckFrame:feed.target;
         pendingHue=capture!=null&&capture.steady&&capture.onTarget()&&!capture.crowded?(capture.track==0?capture.shirt:capture.consensus):-1;
@@ -831,9 +849,13 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             askCode=seq;asker=k;askEnd=time()+10000;overlay.clearTouch();overlay.invalidate();sound("tick");
         }else if(items[0].equals("CHECKED")&&items.length==4&&waiting==k&&trialCode==seq&&time()<waitEnd){
             if(items[3].equals("1")){
-                checkedMask|=1<<k;day.shirts.hue[k]=pendingHue;
+                practiceAim.yes++;checkedMask|=1<<k;day.shirts.hue[k]=pendingHue;
                 trialReport(trialName(k)+(pendingHue>=0?" terkonfirmasi • Warna baju tersimpan di HP ini.":" mengonfirmasi bidikan."));
-            }else if(items[3].equals("0"))trialReport(player(k)+" menolak. Cek posisi dan bidik ulang.");
+            }else if(items[3].equals("0")){
+                practiceAim.no++;
+                if((mode==Room.CLASSIC||Room.split(mode))&&!rival(k))practiceAim.friendNo++;
+                trialReport(player(k)+" menolak. Cek posisi dan bidik ulang.");
+            }
             else if(items[3].equals("2"))trialReport(player(k)+" sedang sibuk. Uji bergantian.");
             else if(items[3].equals("3"))trialReport("Tunggu GPS semua pemain, lalu ulangi.");
         }
@@ -867,7 +889,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         else seenLamp=-1;
     }
     void stopCheck(){
-        waiting=-1;reportEnd=0;
+        practiceAim.clearFrame();waiting=-1;reportEnd=0;
         identifying=calLight=lit=false;feed.matchStart=-1;feed.lamp(false);
         feed.roster(mask,roster,id,false);overlay.clearTouch();
     }
@@ -1254,6 +1276,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(!getPreferences(0).getBoolean(LOG_ENABLED,false))return;
         int[] b=batterySample();
         fieldLog=new FieldLog(time(),b[0],b[1]);
+        fieldLog.players=Integer.bitCount(mask);fieldLog.route=route132();
     }
     void transitionLog(Screen next){
         if(next==Screen.BATTLE){
@@ -1308,7 +1331,16 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         int[] v=figures[id];boolean won=winner>=0&&winnerIsMe();
         int matches=prefs.getInt("matches12",0)+1;
         finishLog("Ronde "+matches);
-        int xp=prefs.getInt("xp12",0)+20+(won?20:0)+Math.min(30,3*v[0]+v[4]+2*objectives[id]);
+        if(cup!=null&&id==0&&!cup.done()&&mode==Room.TDM&&cup.red()==red&&cup.roster==mask)
+            cup.finish(winner,teamKo[1]-teamKo[0]);
+        int bonus=careerBonus(prefs,v,won);
+        lastSummary=Room.SHORT[mode]+"  •  "+route132()+"  •  "+roundPlayers+" pemain\n"+
+            Math.max(0,time()-roundStart)/1000+" dtk termasuk jeda   •   "+v[0]+" KO   •   "+roundDown+" gugur\n"+
+            v[2]+"/"+v[1]+" tembakan kena   •   "+v[5]+" langkah\n\n"+
+            (id==0?"Tamu paling lambat tiap sampel":"Ping ke admin")+"\n"+roundNetwork.report()+
+            "\nSuhu baterai puncak  "+(peakTemp<0?"—":FieldLog.decimal(peakTemp/10.)+" °C")+
+            "\n\n"+practiceAim.report()+"\nSeluruh sesi kalibrasi ini"+(bonus>0?"\nBonus +"+bonus+" XP":"");
+        int xp=prefs.getInt("xp12",0)+bonus+20+(won?20:0)+Math.min(30,3*v[0]+v[4]+2*objectives[id]);
         level=1+xp/120;
         String row=Room.SHORT[mode]+"   ·   "+(winner<0?"Seri":won?"Menang":"Kalah")+"   ·   "+v[0]+" KO   ·   "+v[7]+" pt";
         SharedPreferences.Editor e=prefs.edit().putInt("matches12",matches).putInt("xp12",xp)
@@ -1316,11 +1348,217 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         for(int j=0;j<8;j++)e.putInt("stat12_"+j,prefs.getInt("stat12_"+j,0)+v[j]);
         e.apply();
     }
+
+    // 13.2 • Competition tools stay outside the camera HUD.
+    void panel(String title,String[] options,java.util.function.IntConsumer action){
+        dialogShow(new AlertDialog.Builder(this).setTitle(title).setItems(options,(d,k)->
+            overlay.post(()->{if(!destroyed&&!isFinishing())action.accept(k);})).setNegativeButton("Tutup",null));
+    }
+    void arenaTools(){
+        if(screen!=Screen.ROOM)return;
+        String[] options={"Panduan tiga langkah","Cek jaringan & GPS","Hasil uji bidik","Preset siang • Terapkan",
+            "Replay 2D  •  "+((replayConsent&1<<id)!=0?"Diizinkan":"Mati")+"  ("+Integer.bitCount(mask&replayConsent)+"/"+Integer.bitCount(mask)+")",
+            "Preset pertandingan","Turnamen bergilir"};
+        panel("Fitur lobi",id==0?options:Arrays.copyOf(options,5),k->{
+            if(screen!=Screen.ROOM||net==null)return;
+            switch(k){
+                case 0:pictureGuide=true;overlay.clearTouch();overlay.invalidate();break;
+                case 1:preflight(false);break;
+                case 2:aimReport();break;
+                case 3:
+                    brightness=100;sun=true;aimShapes=true;showPing=true;opacity=20;saveField();
+                    getPreferences(0).edit().putInt("light5",100).putInt("panel123",20)
+                        .putBoolean("aimShapes",true).putBoolean("ping123",true).apply();
+                    say("Preset siang • Bentuk bidik, kontras, panel 20% dan ping");break;
+                case 4:
+                    if(!daylight()){message("Replay 2D","Aktifkan Siang + GPS untuk semua HP di Mode & aturan.","Oke",null);return;}
+                    if(localReplay||(replayConsent&1<<id)!=0){
+                        localReplay=false;net.send("REPLAYOK 0");say("Izin replay dicabut");return;
+                    }
+                    message("Izinkan replay satu ronde?","Setelah semua peserta setuju, tiap HP menyimpan lintasan relatif di memori untuk peta hasil. Tanpa video atau file GPS. Keluar dari hasil akan menghapus peta. Ketuk lagi di lobi untuk membatalkan.","Izinkan",()->{
+                        if(screen==Screen.ROOM&&net!=null&&daylight()){localReplay=true;net.send("REPLAYOK 1");}
+                    });break;
+                case 5:matchPresets();break;
+                case 6:cupMenu();break;
+            }
+        });
+    }
+    void aimReport(){
+        dialogShow(new AlertDialog.Builder(this).setTitle("Uji akurasi lapangan")
+            .setMessage(practiceAim.report()+"\n\nSelama sesi ini. Di Kalibrasi, bidik satu teman lalu ketuk Uji bidik. Minta teman memilih Ya atau Bukan saya. Ketuk Tanpa kunci saat gagal. Waktu dihitung sejak tubuh berada di tengah. Jawaban pemain menentukan persentase.")
+            .setPositiveButton("Tutup",null).setNeutralButton("Reset",(d,i)->practiceAim=new FieldKit.Aim()));
+    }
+    void preflight(boolean start){
+        if(screen!=Screen.ROOM||net==null)return;
+        StringBuilder b=new StringBuilder(route132()).append("   •   ").append(Integer.bitCount(mask)).append(" pemain\n");
+        boolean caution=false;
+        for(int i=0;i<6;i++)if((mask&1<<i)!=0){
+            int ms=linkStamp>0&&time()-linkStamp<4600?latency[i]:-1;
+            b.append("\n").append(player(i)).append("    ").append(i==0?"Admin":ms<0?"Menunggu":ms+" ms");
+            if(i>0&&(ms<0||ms>=60)){caution=true;if(ms>=60)b.append("  •  ≥60");}
+            if(daylight()){
+                boolean good=day.enabled&&clockGood()&&day.grid.fresh(i,time()+dayOffset);
+                b.append(good?"    GPS ±"+FieldLog.decimal(.1*day.grid.err[i])+" m":"    GPS belum siap");
+                if(!good||day.grid.err[i]>65)caution=true;
+            }
+        }
+        if(start&&id==0&&!caution){startChecked();return;}
+        if(caution)b.append("\n\nCoba satu hotspot, dekatkan HP yang lambat, atau tunggu GPS stabil.");
+        else b.append("\n\nSampel lobi terbaru. Jaringan bisa berubah saat main.");
+        if(start&&id==0)message("Cek sebelum mulai",b.toString(),"Mulai",this::startChecked);
+        else message("Kondisi pemain",b.toString(),"Oke",null);
+    }
+    void startChecked(){
+        if(net==null||screen!=Screen.ROOM||id!=0)return;
+        if(!linksReady()||!canStart()||!cameraHealthy()){say("Cek jaringan, kamera dan kesiapan semua HP");return;}
+        if(cup!=null&&!cup.done()&&(mode!=Room.TDM||red!=cup.red()||mask!=cup.roster)){
+            say("Susunan tim berubah • Cek Turnamen");return;
+        }
+        net.send("START");
+    }
+    String roomCode(){
+        return "PA132/"+mode+"/"+duration+"/"+limit+"/"+(skills?1:0)+"/"+(strictDuel?1:0)+"/"+(walking?1:0)+
+            "/"+options+"/"+events+"/"+bombs+"/"+(rate/25-3)+"/"+(respawn==2200?0:respawn/2000-1)+"/"+seriesLength+"/"+banned+"/"+spot+"/"+red;
+    }
+    void useRoomCode(String raw){
+        if(screen!=Screen.ROOM||id!=0||net==null||cup!=null&&!cup.done())return;
+        int[] p=FieldKit.rules(raw.trim());
+        if(p==null){say("Kode preset tidak valid");return;}
+        message("Pakai "+Room.SHORT[p[0]]+"?",p[1]/1000+" detik   •   "+(p[3]==1?"Skill aktif":"Tanpa skill")+
+            "\nSemua pemain perlu memeriksa tim dan siap lagi.","Pakai",()->{
+            if(screen!=Screen.ROOM||net==null||id!=0)return;
+            net.send("CFG "+p[6]+" "+p[7]+" "+p[8]+" "+p[9]+" "+p[10]+" "+p[11]+" "+p[12]+" "+p[13]);
+            net.send("TEAMS "+p[14]);net.send("SET "+p[0]+" "+p[1]+" "+p[2]+" "+p[3]+" "+p[4]+" "+p[5]);
+        });
+    }
+    void matchPresets(){
+        if(cup!=null&&!cup.done()){say("Selesaikan turnamen dahulu");return;}
+        SharedPreferences prefs=getPreferences(0);
+        panel("Preset pertandingan",new String[]{"Simpan aturan sekarang","Pakai preset","Bagikan kode","Masukkan kode"},action->{
+            if(screen!=Screen.ROOM||id!=0)return;
+            if(action<2){
+                String[] labels=new String[4];
+                for(int i=0;i<4;i++){
+                    int[] p=FieldKit.rules(prefs.getString("room132_"+i,""));
+                    labels[i]=(i+1)+"    "+(p==null?"Kosong":Room.SHORT[p[0]]+"   •   "+p[1]/1000+" dtk");
+                }
+                panel(action==0?"Simpan atau timpa":"Muat aturan",labels,index->{
+                    if(screen!=Screen.ROOM)return;
+                    String key="room132_"+index;
+                    if(action==0){prefs.edit().putString(key,roomCode()).apply();say("Aturan disimpan");}
+                    else useRoomCode(prefs.getString(key,""));
+                });
+            }else if(action==2){
+                Intent share=new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT,roomCode());
+                startActivity(Intent.createChooser(share,"Bagikan aturan"));
+            }else{
+                EditText input=new EditText(this);input.setSingleLine(true);input.setHint("PA132/…");
+                input.setFilters(new InputFilter[]{new InputFilter.LengthFilter(96)});
+                dialogShow(new AlertDialog.Builder(this).setTitle("Kode pertandingan").setView(input)
+                    .setPositiveButton("Periksa",(d,i)->overlay.post(()->useRoomCode(input.getText().toString())))
+                    .setNegativeButton("Batal",null));
+            }
+        });
+    }
+    void cupMenu(){
+        if(cup!=null){
+            AlertDialog.Builder view=new AlertDialog.Builder(this).setTitle("Turnamen • TDM").setMessage(cup.report()).setPositiveButton("Tutup",null);
+            if(screen==Screen.ROOM)view.setNegativeButton(cup.done()?"Tutup turnamen":"Akhiri turnamen",(d,i)->{
+                if(cup!=null&&cup.done())cup=null;
+                else overlay.post(()->message("Hentikan turnamen?","Klasemen di HP admin akan dihapus.","Akhiri",()->{cup=null;pendingCup=false;}));
+            });
+            dialogShow(view);return;
+        }
+        int n=Integer.bitCount(mask);
+        if(n!=4&&n!=6){message("Turnamen TDM","Kumpulkan 4 atau 6 pemain. Semua ikut setiap ronde. Tim berganti otomatis dan klasemen ada di HP admin.","Oke",null);return;}
+        int members=mask;
+        message("Turnamen "+(n/2)+" lawan "+(n/2),(n==4?3:10)+" ronde bergilir dan 1 final. Menang 3 poin, seri 1. Selisih KO lalu nomor pemain memutus peringkat sama. Tim final ditentukan dari klasemen. Final seri diulang. Keluar dari ruang atau ganti peserta mengakhiri turnamen.","Buat",()->{
+            if(screen==Screen.ROOM&&id==0&&members==mask&&net!=null){
+                cup=new FieldKit.Cup(mask);applyCup();
+            }
+        });
+    }
+    void applyCup(){
+        if(screen!=Screen.ROOM||net==null||id!=0||cup==null||cup.done()||cup.roster!=mask)return;
+        net.send("CFG "+((options&~4)|16)+" "+events+" "+bombs+" "+(rate/25-3)+" "+(respawn==2200?0:respawn/2000-1)+" 1 "+banned+" "+spot);
+        net.send("TEAMS "+cup.red());
+        net.send("SET "+Room.TDM+" "+duration+" 0 "+(skills?1:0)+" 0 "+(walking?1:0));
+        say("Turnamen • "+(cup.played+1)+" / "+cup.teams.length+"   •   Cek tim");
+    }
+    void roundMenu(){
+        String[] entries={"Performa ronde","Replay 2D","Bagikan gambar","Klasemen turnamen"};
+        panel("Laporan pertandingan",cup==null?Arrays.copyOf(entries,3):entries,k->{
+            if(screen!=Screen.RESULTS)return;
+            if(k==0)message("Performa ronde",lastSummary,"Tutup",null);
+            else if(k==1)replayMap();
+            else if(k==2)shareResults();
+            else cupMenu();
+        });
+    }
+    void replayMap(){
+        if(replay.frames.size()<2){
+            message("Replay belum tersedia","Di lobi Siang + GPS, semua pemain perlu menyetujui Fitur → Replay 2D untuk ronde itu. Perubahan peserta dan putus sambungan membatalkan rekaman.","Tutup",null);return;
+        }
+        dialogShow(new AlertDialog.Builder(this).setTitle("Replay 2D • Utara di atas").setView(new ReplayView(this,replay))
+            .setPositiveButton("Tutup",null).setNeutralButton("Hapus",(d,i)->replay.clear()));
+    }
+    void careerMenu(){
+        panel("Karier   •   Level "+level,new String[]{"Statistik & riwayat","Misi dan Battle Pass","Skin senjata","Uji akurasi lapangan","Catatan uji"},k->{
+            if(screen!=Screen.HOME)return;
+            if(k==0)profile();else if(k==1)passMenu();else if(k==2)skinMenu();else if(k==3)aimReport();else logMenu();
+        });
+    }
+    int dayKey(){
+        Calendar t=Calendar.getInstance();return t.get(Calendar.YEAR)*1000+t.get(Calendar.DAY_OF_YEAR);
+    }
+    String mission(int date){
+        return new String[]{"Selesaikan 2 ronde","Catat 5 tembakan kena","Raih 2 KO","Kumpulkan 40 langkah"}[date%4];
+    }
+    int goal(int date){return new int[]{2,5,2,40}[date%4];}
+    int daily(SharedPreferences p,int date){return p.getInt("today",0)==date?p.getInt("daily",0):0;}
+    int careerBonus(SharedPreferences p,int[] v,boolean won){
+        int today=dayKey(),prev=daily(p,today),goal=goal(today);
+        int next=Math.min(goal,prev+new int[]{1,v[2],v[0],v[5]}[today%4]);
+        boolean complete=prev<goal&&next>=goal;
+        int badges=p.getInt("badges",0);
+        int earned=(won?1:0)|(v[0]>=3?2:0)|(v[5]>=50?4:0)|(v[4]>0?8:0);
+        SharedPreferences.Editor edit=p.edit().putInt("today",today).putInt("daily",next).putInt("badges",badges|earned)
+            .putInt("deaths",p.getInt("deaths",0)+roundDown);
+        if(Gun.valid(initialGun)&&mode!=Room.GUN&&mode!=Room.CHAMBER)
+            edit.putInt("played"+initialGun,p.getInt("played"+initialGun,0)+1);
+        edit.apply();
+        return (complete?40:0)+Integer.bitCount(earned&~badges)*15;
+    }
+    String moreCareer(SharedPreferences p,int ko,int wins,int n){
+        int fav=-1,top=0;
+        for(int i=0;i<Gun.ALL.length;i++){
+            int count=p.getInt("played"+i,0);if(count>top){top=count;fav=i;}
+        }
+        int deaths=p.getInt("deaths",0);
+        return "\nMenang "+(n==0?"—":Math.round(100.*wins/n)+"%")+"   •   KO/gugur "+(deaths==0?ko+"/0":FieldLog.decimal((double)ko/deaths))+
+            "\nFavorit awal   "+(fav<0?"—":Gun.ALL[fav].name+" • "+top+" ronde")+
+            "\nJarak perkiraan   "+Math.round(p.getInt("stat12_5",0)*.75)+" m (75 cm/langkah)\n\n";
+    }
+    void passMenu(){
+        SharedPreferences p=getPreferences(0);
+        int day=dayKey(),badges=p.getInt("badges",0),xp=p.getInt("xp12",0);
+        StringBuilder s=new StringBuilder("HARI INI   •   +40 XP\n"+mission(day)+"   "+daily(p,day)+"/"+goal(day)+
+            "\n\nPENCAPAIAN   •   +15 XP per lencana\n");
+        String[] labels={"Kemenangan pertama","3 KO dalam satu ronde","50 langkah dalam satu ronde","Assist pertama"};
+        for(int i=0;i<labels.length;i++)s.append((badges&1<<i)!=0?"✓   ":"○   ").append(labels[i]).append('\n');
+        s.append("\nLEVEL "+level+"   •   "+xp%120+"/120 XP\n");
+        int[] levels={1,3,5,7,10};String[] prizes={"Biru laut","Tembaga","Salju","Safir","Senja"};
+        for(int i=0;i<levels.length;i++)s.append(level>=levels[i]?"✓   ":"○   ").append("Lv ").append(levels[i]).append("   ").append(prizes[i]).append('\n');
+        dialogShow(new AlertDialog.Builder(this).setTitle("Battle Pass gratis").setMessage(s.toString())
+            .setPositiveButton("Pilih skin",(d,i)->overlay.post(this::skinMenu)).setNegativeButton("Tutup",null));
+    }
+
     void profile(){
         SharedPreferences p=getPreferences(0);
         int n=p.getInt("matches12",0),xp=p.getInt("xp12",0),wins=p.getInt("wins12",0);
         int ko=p.getInt("stat12_0",0),shots=p.getInt("stat12_1",0),hits=p.getInt("stat12_2",0);
         StringBuilder b=new StringBuilder("Level "+level+"   •   "+xp%120+" / 120 XP\n"+n+" ronde   •   "+wins+" menang   •   "+ko+" KO\nAkurasi "+(shots>0?Math.round(100f*hits/shots)+"%":"—")+"   •   "+p.getInt("stat12_5",0)+" langkah\n\n");
+        b.append(moreCareer(p,ko,wins,n));
         if(n==0)b.append("Selesaikan ronde pertama untuk menyimpan hasil di HP ini.");
         else for(int i=n;i>Math.max(0,n-10);i--)b.append(p.getString("round12_"+i%10,"")).append("\n");
         dialogShow(new AlertDialog.Builder(this).setTitle("Karier  /  "+rank()).setMessage(b.toString())
@@ -1328,9 +1566,9 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             .setPositiveButton("Tutup",null).setNeutralButton("Skin senjata",(d,i)->overlay.post(this::skinMenu)));
     }
     void skinMenu(){
-        int max=level>=5?4:level>=3?3:2;
+        int max=level>=10?6:level>=7?5:level>=5?4:level>=3?3:2;
         dialogShow(new AlertDialog.Builder(this).setTitle("Skin  •  Hanya tampilan")
-            .setSingleChoiceItems(new String[]{"Baja klasik","Biru laut","Tembaga"+(max<3?"  ·  Level 3":""),"Salju"+(max<4?"  ·  Level 5":"")},arms.skin,
+            .setSingleChoiceItems(new String[]{"Baja klasik","Biru laut","Tembaga"+(max<3?"  ·  Level 3":""),"Salju"+(max<4?"  ·  Level 5":""),"Safir"+(max<5?"  ·  Level 7":""),"Senja"+(max<6?"  ·  Level 10":"")},arms.skin,
             (d,i)->{d.dismiss();if(i>=max){say("Naikkan level untuk membuka skin");return;}
                 arms.skin=i;getPreferences(0).edit().putInt("skin12",i).apply();say("Skin terpasang • Buka Coba kamera");})
             .setNegativeButton("Batal",null));
@@ -1399,6 +1637,9 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(!background&&permission()&&(scan||analyze))feed.start();else feed.stop();
     }
     void gotoPage(Screen next){pictureGuide=false;clearTrials();
+        if(next!=Screen.RESULTS&&next!=Screen.BATTLE){replay.clear();localReplay=false;replayConsent=0;}
+        if(next==Screen.ROOM&&pendingCup){pendingCup=false;overlay.post(this::applyCup);}
+        if(next==Screen.HOME||next==Screen.CONNECT){cup=null;pendingCup=false;}
         trigger=false;choosing=preparing=editHud=editing=tuning=false;notice="";toastEnd=0;if(overlay!=null)overlay.clearTouch();
         inviting=outdoor=calMotion=medals=details=false;
         if(next!=Screen.BATTLE){paused=false;if(tempGun>=0){gunIndex=tempGun;tempGun=-1;}}
@@ -1469,7 +1710,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     }
     @Override public void codeRead(String ip,String code){
         if(screen==Screen.SCAN&&dialog==null){
-            if(ip.equals("OLD")){say("QR lama. Pakai versi 13.1 di semua HP.");return;}
+            if(ip.equals("OLD")){say("QR lama. Pakai versi 13.2 di semua HP.");return;}
             if(online!=(ip.equals("ONLINE")||ip.startsWith("NEAR/"))){say("Pilih "+(online?"Wi-Fi lokal":"Online")+" di menu utama.");return;}
             join(ip,code);
         }
@@ -1532,6 +1773,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                     if(status!=null){
                         batteryTemp=status.getIntExtra(BatteryManager.EXTRA_TEMPERATURE,-1);
                         if(fieldLog!=null)fieldLog.temperature(batteryTemp);
+                        if(screen==Screen.BATTLE)peakTemp=Math.max(peakTemp,batteryTemp);
                     }
                     PowerManager power=(PowerManager)getSystemService(POWER_SERVICE);
                     int level=Build.VERSION.SDK_INT>=29?power.getCurrentThermalStatus():0;
@@ -1584,7 +1826,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             Paint p=new Paint(Paint.ANTI_ALIAS_FLAG);
             p.setColor(0xff173e72);c.drawRect(0,0,1120,225,p);
             p.setTypeface(overlay.bold);p.setTextSize(31);p.setColor(Arena.SKY);
-            c.drawText("PIJAR ARENA     /     13.1     •     "+Room.MODES[mode].toUpperCase(Locale.ROOT),60,70,p);
+            c.drawText("PIJAR ARENA     /     13.2     •     "+Room.MODES[mode].toUpperCase(Locale.ROOT),60,70,p);
             p.setTextSize(62);p.setTypeface(overlay.heavy);p.setColor(Arena.WHITE);
             c.drawText(teamTitle(winner)+(winner<0?"":" menang"),57,163,p);
             String[] head={"Pemain","Poin","KO","Akurasi","DMG","Assist","Revive","Langkah"};
@@ -1604,7 +1846,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             File dest=new File(getCacheDir(),"Pijar-hasil.png");
             try(FileOutputStream out=new FileOutputStream(dest)){summary.compress(Bitmap.CompressFormat.PNG,100,out);}
             summary.recycle();
-            android.net.Uri uri=android.net.Uri.parse("content://id.pijar.game.hasil/Pijar-hasil.png");
+            android.net.Uri uri=android.net.Uri.parse("content://"+getPackageName()+".hasil/Pijar-hasil.png");
             Intent send=new Intent(Intent.ACTION_SEND).setType("image/png").putExtra(Intent.EXTRA_STREAM,uri);
             send.setClipData(ClipData.newRawUri("Hasil Pijar Arena",uri));send.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
             startActivity(Intent.createChooser(send,"Bagikan hasil pertandingan"));
@@ -1746,7 +1988,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             });
             return;
         }
-        if(name.equals("steps")&&screen==Screen.ROOM){pictureGuide=true;overlay.clearTouch();overlay.invalidate();return;}
+        if(name.equals("steps")&&screen==Screen.ROOM){arenaTools();return;}
         if(name.startsWith("aimTest")){trialStart(name);return;}
         if(name.equals("rotate13")&&choosing){inspectModel();return;}
         if(name.equals("preview")&&choosing){
@@ -1765,7 +2007,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(defeated())return;
         if(screen==Screen.RESULTS){
             if(name.equals("medals")){medals=!medals;overlay.clearTouch();return;}
-            if(name.equals("share")){shareResults();return;}
+            if(name.equals("share")){roundMenu();return;}
         }
         if(name.equals("outdoor")||outdoor){fieldSettings(name);return;}
         if(name.equals("invite")||name.equals("extraInvite")||inviting&&name.equals("inviteDone")){inviting=!inviting;overlay.clearTouch();return;}
@@ -1784,6 +2026,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         if(name.equals("presets")&&tuning){presetMenu();return;}
         if(duelLocked()&&!tuning&&!name.equals("silent")&&!name.equals("display"))return;
         if(name.equals("display")||tuning){localDisplay(name);return;}
+        if(name.equals("rules")&&cup!=null&&!cup.done()){cupMenu();return;}
         if(name.equals("rules")||editing){roomOptions(name);return;}
         if(name.startsWith("dodge")&&incoming()&&!dodged){
             if(escape.tap(time(),name.charAt(5)-48)){
@@ -1819,7 +2062,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         switch(name){
             case "scope":scope();break;
             case "tools":message("Bidikan otomatis","Siang  •  Berdua, bidik satu tubuh di tengah kamera. Pastikan area bebas orang lain.\n\nBertiga atau lebih dan di mode Lapangan, aktifkan GPS presisi di Kalibrasi pada tiap HP. Untuk duel dengan posisi, pilih Siang + GPS di tab Ronde. Berdiri menyebar. Bidik dada dan tahan sampai muncul nomor pemain. Jika arah tumpang tindih, geser posisi lalu bidik lagi.\n\nAdmin bisa memulai Uji 30 dtk setelah GPS aktif.\n\nDi Kalibrasi, tekan Uji bidik. Minta teman menjawab di HP yang menerima permintaan. Jika salah orang, pilih Bukan saya dan ulangi dari posisi lain.","Oke",null);break;
-            case "profile":if(screen==Screen.HOME)profile();break;
+            case "profile":if(screen==Screen.HOME)careerMenu();break;
             case "probe":if(online)testConnection();break;
             case "online":case "local":
                 if(screen==Screen.HOME){online=name.equals("online");getPreferences(0).edit().putBoolean("online7",online).apply();}
@@ -1874,8 +2117,8 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             case "back":back();break;
             case "home":exitRoom();break;
             case "ready":readyUp();break;
-            case "start":if(!linksReady())say("Menunggu respons dari semua HP");else if(net!=null&&id==0&&cameraHealthy())net.send("START");break;
-            case "again":if(net!=null&&id==0)net.send("AGAIN");break;
+            case "start":preflight(true);break;
+            case "again":if(net!=null&&id==0){pendingCup=cup!=null&&!cup.done();net.send("AGAIN");}break;
             case "reload":reload();break;
         }
         showGun();overlay.invalidate();
@@ -1944,7 +2187,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                 if(relinking){relinking=false;say("Terhubung lagi  •  "+routeText());}
                 overlay.invalidate();return;
             }
-            if(items[0].equals("LINKDOWN")){clearImpact();serverBackup=-1;clearTrials();
+            if(items[0].equals("LINKDOWN")){replay.clear();localReplay=false;replayConsent=0;clearImpact();serverBackup=-1;clearTrials();
                 clockAt=nextClock=0;day.grid.clear();day.resetAim("Menyambung…");relinking=true;resetPing();trigger=false;aimed=-1;aimBox=null;lit=false;feed.matchStart=-1;feed.signals.reset();
                 feed.lamp(false);sync.reset();nextSync=0;say("Menyambung ulang…");return;
             }
@@ -1959,6 +2202,12 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             }
             if(id<0)return;
             if(items[0].equals("ROOM")&&showImpact)net.send("DETAIL 1");
+            if(items[0].equals("REPLAY")&&items.length==2&&items[1].matches("[0-9]{1,2}")){
+                replayConsent=Integer.parseInt(items[1])&63;
+                if((replayConsent&(1<<id))==0)localReplay=false;
+                if((screen==Screen.BATTLE||screen==Screen.RESULTS)&&(replayConsent&roster)!=roster)replay.clear();
+                return;
+            }
             if(items[0].equals("REFSTATE")&&items.length==3&&!online){
                 hasRef=items[1].equals("1");refConsents=Integer.parseInt(items[2]);overlay.invalidate();return;
             }
@@ -2162,7 +2411,11 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             }
             if(items[0].equals("AIR")&&screen==Screen.BATTLE){say("Bebas dari asap");return;}
             if(items[0].equals("DOWN")&&items.length==3&&screen==Screen.BATTLE){
-                if(Integer.parseInt(items[1])==me())down(Integer.parseInt(items[2]));
+                if(Integer.parseInt(items[1])==me()){
+                    if(time()-lastDownAt>600)roundDown++;
+                    lastDownAt=time();
+                    down(Room.secret(mode)?-1:Integer.parseInt(items[2]));
+                }
                 return;
             }
             if(items[0].equals("DENY")&&items.length==2&&screen==Screen.BATTLE){
@@ -2213,7 +2466,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
                 else if(Integer.parseInt(items[3])==me()){lastDamage=time();sound("ouch");vibrate(60);
                     clearImpact();
                     if(visibleImpact()&&who>=0&&who<6)impactBy=who;
-                    if(who==aimed&&aimBox!=null&&time()-aimBox.stamp<360){
+                    if(who>=0&&!Room.secret(mode)&&who==aimed&&aimBox!=null&&time()-aimBox.stamp<360){
                         panAt=time();float u=(aimBox.l+aimBox.r)*.5f;aimDir=u<.46f?0:u>.54f?2:1;
                     }else aimDir=-1;}
                 return;
@@ -2222,7 +2475,9 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(!items[0].equals("S")||items.length!=47)return;
             boolean wasAlive=screen==Screen.BATTLE&&!out()&&safe[me()]==0;
             int oldMask=mask,next=Integer.parseInt(items[1]);mask=Integer.parseInt(items[2]);ready=Integer.parseInt(items[3]);
-            if(oldMask!=mask){day.shirts.clear();clearTrials();alignUntil=0;
+            if(oldMask!=mask){
+                if(cup!=null){cup=null;pendingCup=false;say("Susunan pemain berubah • Turnamen dihentikan");}
+                replay.clear();replayConsent=0;localReplay=false;day.shirts.clear();clearTrials();alignUntil=0;
                 for(int k=0;k<6;k++)if(((oldMask^mask)&1<<k)!=0)latency[k]=-1;
                 dayPending=false;
                 if(identifying)stopCheck();
@@ -2244,7 +2499,10 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(screen==Screen.BATTLE&&safe[me()]==0&&hp[me()]>0)deathUntil=0;
             if(next!=stage){clearTrials();
                 stage=next;
-                if(stage==1){alignUntil=0;if(dialog!=null)dialog.dismiss();gotoPage(Screen.BATTLE);resetPlay();}
+                if(stage==1){
+                    replay.clear();
+                    replay.allowed=localReplay&&daylight()&&mask!=0&&(replayConsent&mask)==mask;
+                    alignUntil=0;if(dialog!=null)dialog.dismiss();gotoPage(Screen.BATTLE);resetPlay();}
                 else if(stage==0){gotoPage(Screen.ROOM);}
                 else if(stage==2){if(dialog!=null)dialog.dismiss();resultTime=time();recordRound();gotoPage(Screen.RESULTS);sound("win");}
             }
@@ -2272,7 +2530,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             case "address":text="Gunakan alamat IP jaringan lokal yang tampil di HP pembuat ruang.";break;
             case "host":text="Ruang belum bisa dibuat. Periksa Wi-Fi dan coba lagi.";break;
             case "full":text="Pertandingan sudah dimulai atau ruang sudah penuh.";break;
-            case "join":text="Pastikan semua HP memakai Pijar Arena versi 13.1 dan Wi-Fi yang sama. Hindari jaringan tamu yang memisahkan perangkat.";break;
+            case "join":text="Pastikan semua HP memakai Pijar Arena versi 13.2 dan Wi-Fi yang sama. Hindari jaringan tamu yang memisahkan perangkat.";break;
             default:text="Koneksi terputus atau pembuat ruang keluar.";
         }
         if(dialog!=null)dialog.dismiss();
@@ -2303,6 +2561,8 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         rocketEnd=0;trackMotion(false);
     }
     void resetPlay(){
+        roundNetwork=new FieldKit.Network();lastDownAt=-10000;roundDown=0;initialGun=gunIndex;
+        roundPlayers=Integer.bitCount(mask);peakTemp=batteryTemp;roundStart=time();
         clearImpact();
         buzzTarget=-1;nextAimBuzz=0;lastZoneBuzz=-10000;
         Arrays.fill(zones,null);Arrays.fill(zoneDone,0);
@@ -2336,6 +2596,13 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     }
     void play(){
         trialTick();checkLobby();dayTick();updateLight();
+        if(screen==Screen.ROOM&&identifying&&!background&&waiting<0){
+            Vision.Box obs=feed.target;
+            practiceAim.observe(obs!=null&&obs.onTarget()&&time()-obs.stamp<280,trialTarget(),time());
+        }
+        if(inPlay()&&!background&&!paused&&!tuning&&!editHud)effects.frame(time(),fps);
+        if(screen==Screen.BATTLE&&!paused&&!background&&!relinking&&day.enabled&&clockGood())
+            replay.capture(day,mask,time()+dayOffset,(int)(duration-left()));
         if(paused||background)return;
         if(calMotion&&time()-sampleAt>4300){calMotion=false;trackMotion(false);}
         if(screen==Screen.BATTLE&&out()){

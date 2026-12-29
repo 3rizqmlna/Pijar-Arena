@@ -573,7 +573,7 @@ final class Arena extends View {
         background();
         emblem(47,47,26);
         left("PIJAR ARENA",85,41,land?30:26,IVORY,heavy,w-246);
-        left("13.1    /    KARIER   LV "+a.level+"   ›",86,63,11.5f,SKY,bold,w-245);
+        left("13.2    /    KARIER +   LV "+a.level+"   ›",86,63,11.5f,SKY,bold,w-245);
         zone("profile",17,17,Math.min(w-163,271),76);
         small("orient",w-131,47);small("silent",w-85,47);small("guide",w-39,47);
         float x=land?w*.219f:c,bw=land?w*.375f:w-48;
@@ -985,7 +985,7 @@ final class Arena extends View {
         if(a.needsLight()){
             button("testLamp",a.calLight?"Matikan uji":"Uji senter",x,h-31,unit-7,40,a.available()&&!pending?3:4);x+=unit;
         }
-        button("aimTest"+dest,pending?"Menunggu":valid?"Uji bidik "+a.player(dest):"Uji bidik",x,h-31,unit-7,40,valid&&!pending&&now>=a.trialNext?0:4);
+        button("aimTest"+dest,pending?"Menunggu":valid?"Uji bidik "+a.player(dest):"Tanpa kunci",x,h-31,unit-7,40,!pending&&now>=a.trialNext?0:4);
         button("doneID","Kembali",x+unit,h-31,unit-7,40,1);
     }
     static final int DEEP=0xff081425,TILE=0xff172c45,RIM=0xff315073,ICE=0xff98d7ff,FOG=0xffadcae3;
@@ -1179,9 +1179,9 @@ final class Arena extends View {
         left(Room.timer(a.duration)+"     •     "+livesFor(m,a.limit)+(a.seriesLength>1?"    •    BO"+a.seriesLength:""),l+15,base+hh*.32f+24,13,IVORY,bold,ww*.72f);
         float by=base+hh-28;
         float guideWidth=Math.min(87,ww-260);
-        if(host&&guideWidth>=55)button("steps","3 langkah",l+ww-guideWidth/2-6,by,guideWidth,36,2);
+        if(host&&guideWidth>=55)button("steps","Fitur",l+ww-guideWidth/2-6,by,guideWidth,36,2);
         else{
-            button("steps","3 langkah",l+ww-48,base+22,82,30,2);
+            button("steps","Fitur",l+ww-48,base+22,82,30,2);
         }
         if(host)button("rules","Mode & aturan",l+76,by,126,36,1);
         else if(!land||online>4)paragraph(Room.GOAL[m],l+131,by-8,ww-143,12.5f,IVORY,2);
@@ -1410,7 +1410,7 @@ final class Arena extends View {
         float bw=width/4,by=h-(land?32:45);
         button("home","Menu",l+bw*.5f,by,bw-6,43,3);
         button("medals","Gelar",l+bw*1.5f,by,bw-6,43,1);
-        button("share","Bagikan",l+bw*2.5f,by,bw-6,43,3);
+        button("share","Laporan",l+bw*2.5f,by,bw-6,43,3);
         if(a.id==0)button("again",a.seriesWinner>=0?"Seri baru":"Main lagi",l+bw*3.5f,by,bw-6,43,0);
         else mid("Tunggu admin",l+bw*3.5f,by,14,SKY,bold,bw-4);
     }
@@ -1680,10 +1680,11 @@ final class Arena extends View {
             double east=-z.east(grid,a.id),north=-z.north(grid,a.id);
             double range=Math.hypot(east,north);
             boolean inside=range<=Room.Zone.RADIUS;
-            int hue=z.source==a.id?0xffffbd4b:Math.abs(range-Room.Zone.RADIUS)<=a.zoneError()?0xffffce73:inside?0xffff523c:0xff43f5b0;
+            int hue=z.source==a.id?0xff70ceff:Math.abs(range-Room.Zone.RADIUS)<=a.zoneError()?0xffffce73:inside?0xffff523c:0xff43f5b0;
             float weight=(float)Math.max(2,Math.min(5,24/Math.max(1,range)));
             if(z.end-clock<1200)weight+=.65f*(1+(float)Math.sin((z.end-clock)*.018));
             for(int i=0;i<ringE.length;i+=2){
+                if(z.source==a.id&&i%4!=0)continue;
                 if(!camera.segment(east+ringE[i],north+ringN[i],east+ringE[i+1],north+ringN[i+1],projected))continue;
                 float x=c+projected[0],y=cy+projected[1],X=c+projected[2],Y=cy+projected[3];
                 if(Math.max(x,X)<-6||Math.min(x,X)>w+6||Math.max(y,Y)<-6||Math.min(y,Y)>h+6)continue;
@@ -1726,7 +1727,10 @@ final class Arena extends View {
                 edge(0,-pos,0,-37,WHITE,2);
                 edge(-6,-30,0,-37,WHITE,3);edge(6,-30,0,-37,WHITE,3);
                 g.restore();
-            }else{circle(px,py,6,INK2,0);circle(px,py,4.4f,WHITE,0);}
+            }else{
+                circle(px,py,6,INK2,0);circle(px,py,4.4f,WHITE,0);
+                mid("U ↑",42,-28,10,WHITE,bold,26);
+            }
         }
         String info=!good?"GPS LEMAH":own?(danger?"DALAM ":"LUAR ")+tenths(Math.round(dist*10)*100)+" m":
             danger?"~"+tenths(((long)((Room.Zone.RADIUS-dist)*10)+1)*100)+" m lagi":
@@ -1831,7 +1835,7 @@ final class Arena extends View {
         if(smoke>0){
             float alpha=Math.max(0,Math.min(1,Math.min(smoke*1.65f,(4.01f-smoke)*2.3f)));
             box(0,0,w,h,0,alpha(0xffa5a9a1,alpha*.36f));
-            for(int j=0;j<(a.saving()?4:6+a.quality*8);j++){
+            for(int j=0;j<(a.saving()?4:6+a.effectsLevel()*8);j++){
                 float x=c+w*.4f*(float)Math.cos(j*9.71+t*(.34+.033*j));
                 float y=cy+h*.3f*(float)Math.sin(t*.88+j*5.33);
                 light(x,y,Math.max(w,h)*(.19f+j%4*.032f),alpha(j%3==0?0xffaeb6af:0xffeef0e5,alpha*.64f));
@@ -1843,7 +1847,7 @@ final class Arena extends View {
             int color=a.blastBlocked?BLUE:SKY;
             light(c,cy,95+elapsed*86,alpha(color,u*.72f));
             circle(c,cy,19+149*elapsed,alpha(color,u*.86f),3*u+1);
-            for(int j=0;j<(a.saving()?8:12+a.quality*17);j++){
+            for(int j=0;j<(a.saving()?8:12+a.effectsLevel()*17);j++){
                 float rad=RAD*137.5f*j,mag=25+(1-u*u)*(58+j%9*13);
                 float co=(float)Math.cos(rad),si=(float)Math.sin(rad);
                 float x=c+mag*co,y=cy+mag*si+elapsed*elapsed*56;
@@ -2049,7 +2053,7 @@ final class Arena extends View {
             }
         }
         if(a.hp[me]<=25&&a.hp[me]>0)outline(3,3,w-3,h-3,12,alpha(0xffcd3d42,.44f+.21f*(float)Math.cos(now*.0066)),6);
-        if(a.zoom!=1||!a.showWeapon||a.quality==0||a.saving())return;
+        if(a.zoom!=1||!a.showWeapon||a.effectsLevel()==0||a.saving())return;
         for(long shot:a.roundsAt){
             float age=(now-shot)*.001f;
             if(shot<=0||age<.03f||age>.57f)continue;

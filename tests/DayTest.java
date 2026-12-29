@@ -54,6 +54,19 @@ public final class DayTest {
         d=prepare(3,0,11,0);d.heading(75,8,t);ensure(sense(d,7,0)<0);
         d=prepare(3,0,11,0);d.heading(0,40,t);ensure(sense(d,7,0)<0);
         d=prepare(3,0,11,0);d.locate(-6.20001,106.80999,18,t);ensure(sense(d,7,0)<0&&d.packet(t,0)==null);
+        for(int num=3;num<=6;num++)for(int deg=0;deg<360;deg+=5){
+            d=prepare(num,deg,12,0);
+            int i=num-1,mask=(1<<num)-1;
+            d.grid.stamp[i]=t-3401;
+            ensure(sense(d,mask,0)<0); // short range: cannot rule out a crossing
+            d.grid.x[i]=Math.floorMod(d.u-(int)Math.round(50*Math.sin(Math.toRadians(deg))),1000);
+            d.grid.y[i]=Math.floorMod(d.v-(int)Math.round(50*Math.cos(Math.toRadians(deg))),1000);
+            ensure(sense(d,mask,0)==1); // far behind the camera
+            d.grid.stamp[i]=t-5501;
+            ensure(sense(d,mask,0)<0);
+            d.grid.x[i]=d.grid.x[1];d.grid.y[i]=d.grid.y[1];d.grid.stamp[i]=t-3500;
+            ensure(sense(d,mask,0)<0);
+        }
         d.clear();ensure(d.fix==-1&&d.grid.missing(7,t)==0&&!d.enabled&&d.packet(t,0)==null);
         List<String> events=new ArrayList<>();
         Room.Match h=new Room.Match(events::add);h.add(s->{});h.add(s->{});

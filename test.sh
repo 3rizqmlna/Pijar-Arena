@@ -2,9 +2,10 @@
 set -eu
 cd "$(dirname "$0")"
 mkdir -p tmp/test
-java -m jdk.compiler/com.sun.tools.javac.Main -cp lib/qr.jar -d tmp/test src/id/pijar/game/{Handbook,Room,FieldGame,FieldLog,Daylight,LinkTest,Online,Mqtt,Nearby,WebRelay,Relay,WebTunnel,Focus,Vision,Code,Gun,Arms,Pose,Tracker,Escape,Trail,Deck}.java tests/*.java
+java -m jdk.compiler/com.sun.tools.javac.Main -cp lib/qr.jar -d tmp/test src/id/pijar/game/{Handbook,Room,FieldGame,FieldLog,FieldKit,Daylight,LinkTest,Online,Mqtt,Nearby,WebRelay,Relay,WebTunnel,Focus,Vision,Code,Gun,Arms,Pose,Tracker,Escape,Trail,Deck}.java tests/*.java
 java -cp tmp/test:lib/qr.jar id.pijar.game.DetectorTest
 java -cp tmp/test id.pijar.game.FieldLogTest
+java -cp tmp/test id.pijar.game.FieldKitTest
 java -cp tmp/test id.pijar.game.TrackerTest
 java -cp tmp/test id.pijar.game.FocusTest
 java -cp tmp/test id.pijar.game.DayTest

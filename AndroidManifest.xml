@@ -1,4 +1,4 @@
-<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.pijar.game" android:versionCode="21" android:versionName="13.1">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="id.pijar.arena" android:versionCode="22" android:versionName="13.2">
     <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="36"/>
     <uses-permission android:name="android.permission.INTERNET"/>
     <uses-permission android:name="android.permission.CAMERA"/>
@@ -10,9 +10,9 @@
     <uses-feature android:name="android.hardware.camera" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false"/>
     <uses-feature android:name="android.hardware.camera.any" android:required="false"/>
-    <application android:label="Pijar Arena" android:allowBackup="false" android:icon="@drawable/pijar" android:usesCleartextTraffic="false" android:extractNativeLibs="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:hardwareAccelerated="true">
-        <provider android:name=".ResultProvider" android:authorities="id.pijar.game.hasil" android:exported="false" android:grantUriPermissions="true"/>
-        <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="fullSensor" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode" android:windowSoftInputMode="adjustResize">
+    <application android:label="Pijar Arena 13.2" android:allowBackup="false" android:icon="@drawable/pijar" android:usesCleartextTraffic="false" android:extractNativeLibs="true" android:theme="@android:style/Theme.Material.NoActionBar.Fullscreen" android:hardwareAccelerated="true">
+        <provider android:name="id.pijar.game.ResultProvider" android:authorities="id.pijar.arena.hasil" android:exported="false" android:grantUriPermissions="true"/>
+        <activity android:name="id.pijar.game.MainActivity" android:exported="true" android:screenOrientation="fullSensor" android:configChanges="orientation|keyboardHidden|screenSize|smallestScreenSize|screenLayout|uiMode" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>

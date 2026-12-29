@@ -224,8 +224,7 @@ final class Daylight {
         if(!bad.isEmpty())return resetAim(bad);
         if(me<0||me>=6||(mask&1<<me)==0||Integer.bitCount(mask)<2)return resetAim("Menunggu pemain");
         long now=t+offset;
-        int missing=grid.missing(mask,now);
-        if(missing>=0)return resetAim("Tunggu GPS P"+(missing+1));
+        if(!grid.fresh(me,now))return resetAim("Tunggu GPS P"+(me+1));
         if(b==null||!b.onTarget()||!b.steady||b.confidence<.52f||t-b.stamp>275||b.stamp>t)
             return resetAim("Bidik satu tubuh");
         if(b.crowded)return resetAim("Pemain bertumpuk");
@@ -249,6 +248,19 @@ final class Daylight {
             double east=STEP*cos*delta(grid.x[k],grid.x[me]),north=STEP*delta(grid.y[k],grid.y[me]);
             if(grid.unstable[k]>grid.stamp[k]||grid.unstable[me]>grid.stamp[me])return resetAim("Posisi GPS meloncat");
             double uncorrected=Math.toDegrees(Math.atan2(east,north));
+            // A delayed bystander can only veto the lock, never become a target.
+            // Expand uncertainty with elapsed time and a conservative sprint allowance.
+            if(!grid.fresh(k,now)){
+                long age=now-grid.stamp[k];
+                double range=Math.hypot(east,north);
+                double uncertainty=.1*(grid.err[me]+grid.err[k])+1.6+
+                    .008*(Math.max(0,now-grid.stamp[me])+Math.max(0,age));
+                double separation=Math.abs(wrap(uncorrected-direction));
+                if(grid.stamp[k]<0||age<0||age>5500||range<=uncertainty||
+                   separation<=Math.toDegrees(Math.asin(uncertainty/range))+Math.max(25,compass+15))
+                    return resetAim("Tunggu GPS P"+(k+1));
+                continue;
+            }
             long at=b.stamp+offset;
             east+=STEP*cos*(grid.motion(k,at,true)-grid.motion(me,at,true));
             north+=STEP*(grid.motion(k,at,false)-grid.motion(me,at,false));

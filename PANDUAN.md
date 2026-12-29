@@ -1,23 +1,51 @@
-# Panduan Pijar Arena 13.1
+# Panduan Pijar Arena 13.2
 
-[Beranda](README.md) · [Unduh APK Android](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.1/Pijar-Arena-13.1.apk) · [Panduan offline](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.1/Pijar-Arena-13.1-Panduan.html)
+[Beranda](README.md) · [Unduh APK Android](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.2/Pijar-Arena-13.2.apk) · [Panduan offline](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.2/Pijar-Arena-13.2-Panduan.html)
 
-Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu memakai versi 13.1 dan undangan baru. Tidak perlu kartu, seragam, pemilihan nomor sasaran atau pendaftaran wajah. Preset kontrol PA10 dan PA11 masih dapat digunakan.
+Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu memakai versi 13.2 dan undangan baru. Tidak perlu kartu, seragam, pemilihan nomor sasaran atau pendaftaran wajah. Preset kontrol PA10 dan PA11 masih dapat digunakan.
 
-> **Pembaruan 13.1.** Pasang [APK resmi](https://github.com/3rizqmlna/Pijar-Arena/releases/tag/v13.1) di semua HP dan buat ruang baru. Versi 13.0 belum mengenali pesan zona GPS dan batas AR.
+> **Pasang berdampingan.** Buka ikon **Pijar Arena 13.2**. Izin, profil, dan progres mulai dari awal. Biarkan 13.1 terpasang jika ingin menyimpan data lamanya.
 
 ## Mulai dari sini
 
 - **Pemain baru** · [Main cepat](#main-cepat) · [Kalibrasi](#kalibrasi-sebelum-mulai) · [Bantuan](#jika-ada-kendala)
 - **Admin ruang** · [Mengatur permainan](#mengatur-permainan) · [Mode dan skor](#mode-dan-skor) · [Skill dan perlengkapan](#skill-dan-perlengkapan)
 - **Di lapangan** · [Uji kesiapan](#uji-kesiapan-131) · [Bidikan otomatis](#bidikan-otomatis) · [Batas deteksi dan privasi](#batas-deteksi-dan-privasi)
-- **Pengembang** · [Kontribusi](CONTRIBUTING.md) · [Membangun dari kode sumber](#membangun-dari-kode-sumber) · [Hasil uji](tests/HASIL-131.txt)
+- **Pengembang** · [Kontribusi](CONTRIBUTING.md) · [Membangun dari kode sumber](#membangun-dari-kode-sumber) · [Hasil uji](tests/HASIL-132.txt)
 
-## Perubahan 13.1
+## Perubahan 13.2
+
+### Sebelum mulai
+
+Ketuk **Fitur** di lobi. Pilih **Cek jaringan & GPS** untuk melihat balasan terbaru tiap HP. Admin mendapat peringatan jika respons lambat atau GPS lemah. Aktifkan **Preset siang** untuk kontras otomatis, bentuk bidik, kecerahan HUD 100%, panel 20% dan grafik ping. Efek grafis berkurang sementara saat laju gambar turun.
+
+Di **Kalibrasi**, bidik satu teman dan ketuk **Uji bidik**. Teman di HP yang dituju menjawab **Ya, benar** atau **Bukan saya**. Ketuk **Tanpa kunci** bila gagal. Lihat rekap dan reset di **Fitur → Hasil uji bidik**. Persentase benar hanya memakai jawaban pemain. Penolakan dari rekan setim dihitung tersendiri. Waktu penguncian diukur sejak tubuh masuk tengah kamera saat kalibrasi. Statistik ini terpisah dari tembakan kena.
+
+Bidikan siang tetap memerlukan lokasi segar untuk pembidik dan sasaran. Bila GPS orang ketiga terlambat 3,4–5,5 detik, aplikasi memperhitungkan galat dan kemungkinan gerak. Jika ia cukup jauh di luar arah bidik, pemain lain masih bisa terkunci. Posisi hilang, terlalu lama, bertumpuk, atau meragukan tetap menghalangi identifikasi.
+
+Aktifkan **Bentuk** di pengaturan tampilan. Belah ketupat berarti siap, lingkaran terputus berarti tunggu, dua tanda panah berarti kawan, dan perisai berarti target terlindungi. **Info kena** opsional menampilkan penembak dan senjata sekitar 1,8 detik. Traitor dan Assassin menyembunyikan penembak selama ronde.
+
+### Turnamen dan preset admin
+
+Di **Fitur → Preset pertandingan**, simpan aturan saat ini ke satu dari empat slot atau bagikan kode PA132. Admin penerima bisa memeriksa dan menerapkannya di menu yang sama. Kode tidak memuat PIN ruang.
+
+**Turnamen bergilir** memakai TDM untuk empat atau enam orang. Ada tiga ronde penyisihan untuk 2v2 atau sepuluh untuk 3v3. Menang memberi tiga poin dan seri memberi satu. Selisih KO lalu nomor pemain menentukan urutan jika poin sama. Buka **Laporan → Klasemen turnamen** di HP admin untuk melihat bagan. Tekan **Main lagi** untuk rotasi tim otomatis. Klasemen menentukan tim final. Jika final seri, ulangi ronde. Pergantian peserta atau keluar dari ruang mengakhiri turnamen.
+
+### Setelah ronde
+
+Buka **Laporan** untuk melihat performa atau membagikan kartu skor. P95 menunjukkan batas 95% ping tercepat. Jitter dihitung dari rata-rata perubahan antarbalasan. Sampel admin berasal dari tamu paling lambat pada tiap pengukuran. Cek juga persentase ping di bawah 60 ms di HP tamu.
+
+Untuk **Replay 2D**, setiap pemain harus menyetujui **Fitur → Replay 2D** di lobi Siang + GPS setelah peserta dan aturan ditentukan. Izin berlaku satu ronde dan dapat dicabut di lobi. Setelah pertandingan, ketuk **Laporan → Replay 2D**. Ketuk peta untuk jeda atau lanjut, geser untuk mencari. Utara ada di atas. Peta memakai perkiraan posisi relatif, tanpa video kamera. Data peta hanya ada di memori sampai keluar dari hasil atau memilih Hapus. Kartu skor dan catatan uji tidak menyertakan lintasan.
+
+Di beranda, ketuk **Karier +**. Misi berganti setiap tanggal lokal dan memberi 40 XP sekali sehari. Pencapaian baru memberi 15 XP. Battle Pass gratis membuka warna senjata sampai level 10 tanpa mengubah kekuatan. Statistik mencatat kemenangan, KO, gugur, senjata awal favorit dan perkiraan jarak dari langkah yang tercatat.
+
+**Catatan uji** mati secara bawaan. Bila diaktifkan, maksimal 20 ringkasan disimpan lokal termasuk ronde terputus. Isinya antara lain versi, jalur, jumlah pemain, tembakan, ping, galat GPS, baterai, dan suhu. Laporan yang dibagikan menambahkan model HP dan versi Android. Tidak ada koordinat atau PIN. Matikan pencatatan atau hapus riwayat dari menu tersebut.
+
+### Bom dan radar
 
 - [Kontribusi UHHU00](https://github.com/3rizqmlna/Pijar-Arena/pull/1) menambahkan animasi lempar, zona GPS, radar hitung mundur dan garis batas AR di kamera.
-- Saat berdiri diam, arahkan kamera sedikit ke bawah. Merah berarti berada di dalam zona lawan, hijau berarti di luar, dan kuning menandai zona sendiri. Gunakan radar bila garis keluar dari bidang pandang.
-- [Aturan dan keterbatasan AR](docs/pijar-ground-ar.md) · [Hasil uji 13.1](tests/HASIL-131.txt)
+- Saat berdiri diam, arahkan kamera sedikit ke bawah. Merah berarti berada di dalam zona lawan, hijau berarti di luar, dan kuning menandai batas yang belum pasti. Zona sendiri bergaris biru muda putus-putus. Gunakan radar bila garis keluar dari bidang pandang.
+- [Aturan dan keterbatasan AR](docs/pijar-ground-ar.md) · [Hasil uji 13.2](tests/HASIL-132.txt)
 
 ## Perubahan 13.0
 
@@ -44,7 +72,7 @@ Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu
 
 ## Fitur dari versi sebelumnya
 
-- Tombol **3 langkah** menampilkan panduan bergambar di lobi. Tamu dapat melihatnya tanpa mengubah pengaturan admin.
+- Tombol **Fitur → Panduan tiga langkah** menampilkan panduan bergambar di lobi. Tamu dapat melihatnya tanpa mengubah pengaturan admin.
 - Gunakan **Siang + GPS**. Setelah **Uji bidik** disetujui, HP pembidik bisa menyimpan satu kategori warna baju di RAM per pemain. Ulangi untuk setiap kawan dan lawan. Perubahan daftar pemain dan keluar ruang menghapus profil ini. Sampel dari tengah tubuh yang gelap, pucat, bercampur atau terlalu kecil diabaikan. Konflik jelas dengan warna unik peserta lain menahan bidikan. Warna saja tidak pernah memilih sasaran, membuka tembakan atau menentukan tim. Senter tetap opsional di mode terpisah.
 - Pasang hotspot sebelum membuat undangan. Jika alamat LAN terdeteksi saat memakai Online, pindai QR agar HP mencoba koneksi langsung, lalu kembali ke internet bila perlu. QR bisa memuat alamat privat admin. Kode biasa 16 karakter tetap melalui internet. Mode Wi-Fi lokal tersedia untuk main tanpa internet.
 - Pembacaan dan pengiriman HTTPS berjalan terpisah. Grafik ping bisa diatur lewat ikon matahari. Tamu melihat waktu pulang-pergi sendiri, admin melihat angka terburuk yang dilaporkan. Lihat tests/HASIL-124.txt untuk batas pengujian.
@@ -56,7 +84,7 @@ Laser tag kamera untuk 2–6 teman yang bertemu di satu lapangan. Semua HP perlu
 - Saat tubuh kecil di tengah belum terdeteksi, kamera dapat memeriksa ulang potongan tengah 2×. Pemeriksaan tambahan berjalan jika pemrosesan pertama cukup cepat, mode hemat mati, dan pembesaran awal 1×. Tubuh di tepi tetap dihitung.
 - Mode Siang + GPS memakai waktu bingkai kamera untuk menimbang sampel kompas serta interpolasi posisi. Posisi penembak atau calon sasaran lebih dari 2,25 detik menahan kunci. Arah yang berimpitan dan kompas yang tidak stabil juga menunda tembakan. Deteksi dari potongan tambahan perlu tiga hasil yang konsisten.
 
-## Uji kesiapan 13.1
+## Uji kesiapan 13.2
 
 1. Untuk percobaan pertama, pilih **Wi-Fi lokal** di kedua HP. Pakai hotspot pribadi admin. Admin memilih **Buat ruang lokal → + Undang**. Teman memilih **Pindai QR teman**. Gunakan **Solo → Free for All**, 3 menit, 3 nyawa, skill nonaktif.
 2. Di lobi, buka **Kalibrasi** lalu arahkan kamera ke satu teman. Ketuk **Uji bidik P2** setelah nomor pemain terlihat. Teman boleh tetap di lobi atau di Kalibrasi. Jika pengaturan masih terbuka, tutup dulu dan ulangi. Uji ini opsional dan tidak memakai peluru, nyawa, skor atau statistik.
@@ -77,7 +105,7 @@ Ruang baru memakai **Siang**. Tidak ada kedipan senter selama pengenalan. Admin 
 
 ## Main cepat
 
-1. Pasang **[Pijar-Arena-13.1.apk](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.1/Pijar-Arena-13.1.apk)** di setiap HP. Buka **Coba kamera**, izinkan kamera belakang dan coba bidik tubuh teman yang setuju bermain.
+1. Pasang **[Pijar-Arena-13.2.apk](https://github.com/3rizqmlna/Pijar-Arena/releases/download/v13.2/Pijar-Arena-13.2.apk)** di setiap HP. Buka **Coba kamera**, izinkan kamera belakang dan coba bidik tubuh teman yang setuju bermain.
 2. Untuk bermain di lapangan, pilih **Wi-Fi lokal** di semua HP dan gunakan satu hotspot pribadi. Admin membuat ruang lalu memilih **+ Undang** di kanan atas lobi. Teman menekan **Pindai QR teman** dan memindai layar admin. Untuk masuk manual gunakan IP dan PIN 4 digit.
 3. Jika memilih internet, pilih **Online → Server → Otomatis** di tiap HP. Gunakan **Uji online** pada jaringan yang ingin dipakai. Setelah berhasil, admin mengetuk **Buat ruang online → + Undang**. Teman memilih **Gabung dengan QR** atau mengetik kode 16 karakter. Jangan memakai kode lama. Bila koneksi gagal, coba pilihan server lain atau jalur lokal.
 4. Admin membuka **Mode & aturan**. Pilih **Tim**, **Solo**, **Spesial**, **Lapangan** atau **Baru**, lalu nama mode. Ketuk **Cara main** untuk membaca aturan. Sesuaikan tab lain bila perlu, lalu tekan **Terapkan**. Perubahan pengaturan membatalkan status siap. Semua pemain bisa mengetuk **Cara main** di lobi.
@@ -453,12 +481,12 @@ Khusus mode Senter, setiap HP melaporkan giliran saat kamera menerima perintah m
 - **Masalah DNS atau jaringan** — Nama server tidak ditemukan atau koneksi ke alamat server gagal. Coba data seluler atau Wi-Fi lain. Jika sekolah atau penyedia jaringan membatasi port, admin dapat mencoba Eclipse yang menyediakan opsi koneksi melalui port 443.
 - **TLS atau sertifikat** — Cek tanggal dan jam otomatis. Pilih server lain bila tetap gagal.
 - **Ruang tidak ditemukan** — Sambungan ke server sudah terbentuk. Pastikan admin masih di lobi. Pindai ulang QR undangan terbaru, terutama setelah berganti server.
-- **Tidak bisa masuk** — Pastikan semua HP memakai versi 13.1 dengan pilihan koneksi yang sama. Jika Online tidak tersambung, periksa internet dan kode atau ganti ke Wi-Fi lokal. Di mode lokal, hubungkan semua HP ke satu jaringan. Wi-Fi tamu dapat memisahkan perangkat. Coba hotspot pribadi. Jika ada lebih dari satu IP, ketuk alamat di HP pembuat ruang untuk menggantinya, lalu pindai lagi.
+- **Tidak bisa masuk** — Pastikan semua HP memakai versi 13.2 dengan pilihan koneksi yang sama. Jika Online tidak tersambung, periksa internet dan kode atau ganti ke Wi-Fi lokal. Di mode lokal, hubungkan semua HP ke satu jaringan. Wi-Fi tamu dapat memisahkan perangkat. Coba hotspot pribadi. Jika ada lebih dari satu IP, ketuk alamat di HP pembuat ruang untuk menggantinya, lalu pindai lagi.
 - **Model 3D tidak muncul** — Periksa di latihan dengan scope 1×. Jika lapisan OpenGL ES 2.0 gagal, game memakai gambar senjata sederhana.
 - **Kamera belum siap** — Tutup aplikasi lain yang memakai kamera. Periksa izin kamera dan akses kamera di pengaturan Android. Pilih **Coba kamera** terlebih dahulu.
 - **Sulit terkunci** — Perlihatkan sebagian besar tubuh, hindari cahaya terang di belakang lawan, tahan kamera sejenak, lalu ubah jarak. Sisi tubuh yang terpotong, gerakan cepat atau HP yang panas dapat menurunkan keakuratan.
 - **Teman keluar** — Jika tidak ada lawan yang tersambung, pertandingan kembali ke ruang tunggu. Jika pembuat keluar, buat ruang baru.
-- **Pemasangan** — Paket memakai ID id.pijar.game dan kode versi 21 (13.1). APK yang dibagikan menggunakan penanda tangan yang sama dengan Pijar Arena 13.0. APK yang dibangun sendiri memakai kunci baru kecuali kunci lama disediakan secara terpisah.
+- **Pemasangan** — Paket resmi 13.2 memakai ID id.pijar.arena dan kode versi 22. Aplikasi ini memiliki kunci dan penyimpanan terpisah dari id.pijar.game di 13.1. APK hasil build sendiri dapat memiliki tanda tangan berbeda.
 
 ## Membangun dari kode sumber
 
@@ -477,7 +505,7 @@ python3 tests/panduan.py
 python3 tests/checkguide.py
 ```
 
-Hasil ada di tmp/Pijar-Arena-13.1.apk. Build pertama membuat kunci lokal di local-keys. Simpan direktori itu secara pribadi agar pembaruan berikutnya bisa ditandatangani dengan kunci yang sama. Jangan memasukkannya dalam distribusi. Arsip ini tidak memuat kunci penandatangan APK yang dibagikan.
+Hasil ada di tmp/Pijar-Arena-13.2.apk. Build pertama membuat kunci lokal di local-keys. Simpan direktori itu secara pribadi agar pembaruan berikutnya bisa ditandatangani dengan kunci yang sama. Jangan memasukkannya dalam distribusi. Arsip ini tidak memuat kunci penandatangan APK yang dibagikan.
 
 tests/verify_activity.py memeriksa alur lobi, pembatasan admin, pilihan terkunci dan pratinjau. test-hud.sh memeriksa batas sentuh dan tumpang tindih di lima ukuran layar menggunakan simulasi Java AWT. tests/TwelveTest.java memeriksa kalibrasi, mode lapangan, skill, zona, perlindungan tim dan peta. test-relay.sh menjalankan perantara pribadi sementara untuk mengetes koneksi ulang dan alih lobi. tests/TenTest.java meliputi enam mode tambahan, delapan skill baru, revive, stamina, elak, assist, anti-camping dan statistik. tests/ElevenTest.java memeriksa delapan mode versi 11, skill, class, alat, pergerakan, event, jeda bersama dan seri. Simulasi klien mencakup seluruh 23 mode. test.sh memeriksa gambar NV21 untuk deteksi tubuh, QR online dan lokal, 288 skenario identitas cahaya sintetis, langit terang pada tepi bingkai, 23 kontrol, gerakan langkah sintetis dan bonus per periode, sinkronisasi, penolakan sampel lama, mekanisme pertarungan dan jaringan lokal. Uji tambahan memeriksa 54 kombinasi pelempar dan jenis bom di tiga mode. tests/verify_activity.py mengekstrak fungsi dari MainActivity dengan pengganti komponen Android untuk menguji latihan, status enam pemain, skill dan perubahan tampilan di JVM. test-online.sh dijalankan otomatis dengan broker TLS sementara di loopback. Tes mencakup 6 klien, pembuatan dan akses ruang, aturan, sinkronisasi, tembakan, rudal, bonus langkah, perubahan aturan, jeda, pembatalan dan operan Estafet. Data uji cahaya dan badan disimulasikan. Uji belum mencakup internet publik atau kinerja sensor di HP fisik seperti POCO X3 NFC.
 

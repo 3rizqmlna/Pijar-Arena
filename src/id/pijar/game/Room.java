@@ -420,7 +420,7 @@ public final class Room implements Closeable {
             return "FIELD "+red+" "+options+" "+eventMask+" "+bombs+" "+rate+" "+respawn+" "+seriesLength+" "+banned+" "+spot;
         }
         void clearSeries(){gameNo=0;seriesWinner=-1;Arrays.fill(wins,0);}
-        void revised(){resetTrials();calEnds=0;fieldGrid.clear();clearSeries();revision++;ready=0;broadcast(config());broadcast(rule());}
+        void revised(){if(replayConsent!=0){replayConsent=0;broadcast("REPLAY 0");}resetTrials();calEnds=0;fieldGrid.clear();clearSeries();revision++;ready=0;broadcast(config());broadcast(rule());}
         boolean configure(int i,String line){
             if(i!=0)return false;
             if(line.matches("CFG [0-9]{1,2} [0-9]{1,3} [1-3] [012] [012] [135] [0-9]{1,4} [0-5]")){
@@ -742,6 +742,7 @@ public final class Room implements Closeable {
         void position(int i,String text,long t){
             if(paused||stage>1||!daylight())return;
             if(text.equals("GOFF")){
+                if(replayConsent!=0){replayConsent=0;broadcast("REPLAY 0");}
                 if((mapConsent&1<<i)!=0){mapConsent&=~(1<<i);notifyRef();}
                 fieldGrid.forget(i);if(stage==0)ready&=~(1<<i);
                 broadcast("DROPGRID "+i);return;
@@ -893,7 +894,7 @@ public final class Room implements Closeable {
                 }
             }
             mirror[victim]=0;
-            broadcast("KILL "+id+" "+victim+" "+label+" "+(bounty==victim?1:0));
+            if(!secret(mode))broadcast("KILL "+id+" "+victim+" "+label+" "+(bounty==victim?1:0));
             if(mode==GUN){
                 if(frags[id]>=Gun.ALL.length){master=id;return;}
                 kit[id]=frags[id];rounds[id]=Gun.ALL[kit[id]].capacity;reload[id]=0;
@@ -921,6 +922,7 @@ public final class Room implements Closeable {
         synchronized void reconnect(int i,Receiver p){
             if(i<1||players[i]!=p)return;
             resetTrials();
+            if(replayConsent!=0){replayConsent=0;broadcast("REPLAY 0");}
             p.onEvent("ROOM "+i);p.onEvent(rule());p.onEvent(config());
                 if(local&&!refCode.isEmpty())p.onEvent("REFSTATE 1 "+mapConsent);
             if(stage>0&&mode==TRAITOR)p.onEvent("SECRET "+side(roles,i));
@@ -936,6 +938,7 @@ public final class Room implements Closeable {
                 if(!strictDuel&&Integer.bitCount(mask())==2){
                     ready=0;
                 }
+                if(replayConsent!=0){replayConsent=0;broadcast("REPLAY 0");}
                 fieldGrid.forget(i);checked[i]=calEnds=0;resetTrials();players[i]=p;return i;
             }
             return -1;
@@ -949,6 +952,7 @@ public final class Room implements Closeable {
             if(id<=0||players[id]!=p)return;
             if(zones[id]!=null)finishZone(zones[id],-1,0);
             wantsImpact[id]=false;
+            if(replayConsent!=0){replayConsent=0;broadcast("REPLAY 0");}
             players[id]=null;mapConsent&=~(1<<id);if(!refCode.isEmpty())notifyRef();resetTrials();ready&=~(1<<id);fieldGrid.forget(id);
             calEnds=0;
             if(stage==1&&mode==ESCORT&&(vips&1<<id)!=0){
@@ -962,12 +966,13 @@ public final class Room implements Closeable {
             for(int k=0;k<6;k++)if(k==id||launcher[k]==id)endRocket(k,2);
             for(int j=0;j<6;j++)if(owner[j]==id||mode!=CLASSIC&&j==id){owner[j]=-1;fuse[j]=0;}
             updateBounty();
-            if(stage==1&&(!both()||mode==ESCORT&&!validTeams())){paused=false;stage=0;ready=0;broadcast("RESET");}
+            if(stage==1&&(!both()||mode==ESCORT&&!validTeams())){replayConsent=0;paused=false;stage=0;ready=0;broadcast("RESET");}
             cycle(now());
         }
         // Separate, opt-in referee socket. Never forward player traffic to it.
         private String refCode="";
         private Receiver referee;
+        int replayConsent;
         int mapConsent,latestKiller=-1,latestVictim=-1;
         private long nextBoard;
         synchronized String allowRef(String code){
@@ -1032,7 +1037,9 @@ public final class Room implements Closeable {
             mode=game;duration=length;limit=stock;skills=on;strictDuel=strict;walking=move;
             revised();
         }
-        void begin(long ts){resetTrials();latestKiller=latestVictim=-1;
+        void begin(long ts){
+            if(replayConsent!=0)broadcast("REPLAY "+replayConsent);
+            resetTrials();latestKiller=latestVictim=-1;
             Arrays.fill(lastPulse,-1);
             for(int[] a:new int[][]{scores,teamScore,ko,teamKo,contribution,regen,incoming})Arrays.fill(a,0);
             for(long[] a:new long[][]{shield,reload,useAt,smoke,guard,fuse,castAt,jam,armor,clear,nextHeal,blind,stall,immune,stallSafe})Arrays.fill(a,0);
@@ -1047,13 +1054,17 @@ public final class Room implements Closeable {
         // Optional per-recipient detail. HIT and DOWN keep their original wire format.
         final boolean[] wantsImpact=new boolean[6];
         void impact(int source,int victim,int weapon){
-            if(!Gun.valid(weapon))return;
+            if(secret(mode)||!Gun.valid(weapon))return;
             for(int i=0;i<players.length;i++)
                 if(wantsImpact[i]&&players[i]!=null&&slot(i)==victim)
                     players[i].onEvent("IMPACT "+source+" "+weapon);
         }
         synchronized void command(int id,String msg,long ts){
             if(id<0||id>5||players[id]==null)return;
+            if(stage==0&&daylight()&&(msg.equals("REPLAYOK 0")||msg.equals("REPLAYOK 1"))){
+                if(msg.endsWith("1"))replayConsent|=1<<id;else replayConsent&=~(1<<id);
+                broadcast("REPLAY "+replayConsent);return;
+            }
             if(msg.equals("DETAIL 1")||msg.equals("DETAIL 0")){
                 wantsImpact[id]=msg.endsWith("1");return;
             }
@@ -1120,13 +1131,13 @@ public final class Room implements Closeable {
                 cycle(ts);return;
             }
             if(stage==2){
-                if(id==0&&"AGAIN".equals(msg)){ready=0;stage=0;cycle(ts);}
+                if(id==0&&"AGAIN".equals(msg)){replayConsent=0;ready=0;stage=0;cycle(ts);}
                 return;
             }
             if(msg.equals("PAUSE")){if(!paused){pauseAt=ts;paused=true;Arrays.fill(helperTarget,-1);}cycle(ts);return;}
             if(paused){
                 if(id==0&&msg.equals("RESUME")){resumeClock(ts);cycle(ts);}
-                else if(id==0&&msg.equals("ABORT")){paused=false;ready=stage=0;clearSeries();broadcast("RESET");cycle(ts);}
+                else if(id==0&&msg.equals("ABORT")){replayConsent=0;paused=false;ready=stage=0;clearSeries();broadcast("RESET");cycle(ts);}
                 return;
             }
             if(msg.matches("RETURN [1-6]")&&rescue[id]>ts&&ts<start+duration){
@@ -1295,7 +1306,7 @@ public final class Room implements Closeable {
             int interval=rapid[id]>ts?gun.interval*80/100:gun.interval;
             if(ts-last[id]<interval-Math.min(46,interval/5))return;
             last[id]=ts;shots[id]++;unmask(id);
-            if(daylight()&&quietUntil[id]<=ts)broadcast("SFX "+id+" "+kit[id]);
+            if(daylight()&&!secret(mode)&&quietUntil[id]<=ts)broadcast("SFX "+id+" "+kit[id]);
             if(event!=2&&--rounds[id]<=0)reload[id]=ts+load(id,ts)-65;
             if(miss||ts<smoke[team]||ts<jam[team]||ts<shield[other]||ts<guard[other])return;
             hits[id]++;
@@ -1348,7 +1359,7 @@ public final class Room implements Closeable {
                 for(int k=0;k<6;k++)if(slot(k)==other){endRocket(k,2);stall[k]=0;}
                 if(fuse[other]!=0){broadcast("BLAST "+owner[other]+" 0 "+other);fuse[other]=0;owner[other]=-1;}
                 blind[other]=jam[other]=smoke[other]=armor[other]=clear[other]=0;
-                latestKiller=id;latestVictim=other;broadcast("DOWN "+other+" "+id);
+                latestKiller=secret(mode)?-1:id;latestVictim=other;broadcast("DOWN "+other+" "+latestKiller);
                 ko[team]++;teamKo[sideOf(id)]++;regen[other]=0;guard[other]=0;
                 report(id,other,ts);
                 if(mode==CROWN&&roles==(1<<other))transfer(id,ts);
@@ -1382,7 +1393,11 @@ public final class Room implements Closeable {
                 }
             }
             scores[team]+=points;contribution[id]+=points;teamScore[sideOf(id)]+=points;
-            broadcast("HIT "+id+" "+points+" "+other);
+            if(secret(mode)){
+                // Preserve the HIT shape. Only the shooter needs the score confirmation.
+                players[id].onEvent("HIT "+id+" "+points+" "+other);
+                if(players[other]!=null)players[other].onEvent("HIT -1 0 "+other);
+            }else broadcast("HIT "+id+" "+points+" "+other);
             impact(id,other,weapon);
             if(reflected&&hp[team]>1&&ts>=shield[team]&&guard[team]<=ts){
                 int n=Math.min(hp[team]-1,Math.max(1,damage*3/10));
@@ -1498,7 +1513,7 @@ public final class Room implements Closeable {
                 if(slow>0)players[0].onEvent("NET "+slow+" "+latency[slow]);
             }
             if(stage==0&&daylight())for(int i=0;i<6;i++)if(!fieldGrid.fresh(i,t)||outdoor(mode)&&fieldGrid.err[i]>65)ready&=~(1<<i);
-            if(stage==2)fieldGrid.clear();
+            if(stage==2){fieldGrid.clear();replayConsent=0;}
             if(stage==1&&!paused){resolve(t);if(decide(t)){stage=2;endSeries();}}
             if(stage==1&&!paused&&t>=nextZones){
                 for(Zone z:zones)if(z!=null)broadcast(z.packet());

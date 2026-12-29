@@ -1,4 +1,4 @@
-# Server pribadi Pijar Arena 13.1
+# Server pribadi Pijar Arena 13.2
 
 Gunakan paket ini sebagai proyek **terpisah** dari website unduhan. APK 12.5 menambahkan jalur WebSocket di **Online → Server → Vercel**. APK 12.4 belum punya menu ini. HP admin tetap mengelola aturan, waktu, HP dan skor. Server ini meneruskan paket antarpemain.
 
@@ -25,7 +25,7 @@ Kunci grup, kode undangan ruang dan kata sandi Redis punya fungsi yang berbeda. 
 
 ## Di semua HP
 
-1. Pasang APK 13.1. Pilih **Online → Server → Vercel · WebSocket pribadi**. Opsi **Pribadi · MQTT TLS** dipakai untuk protokol lainnya.
+1. Pasang APK 13.2. Pilih **Online → Server → Vercel · WebSocket pribadi**. Opsi **Pribadi · MQTT TLS** dipakai untuk protokol lainnya.
 2. Masukkan domain produksi server dan nilai `PIJAR_KEY` yang sama, lalu **Simpan**. Alamat dan kunci tersimpan di preferensi lokal aplikasi. Tombol **Lupakan** menghapus keduanya dari aplikasi. Jangan mengetik kredensial Redis ke halaman web atau APK.
 3. Di layar utama, tekan **Uji online**. Uji membuat dua koneksi, mengukur 12 balasan, memeriksa uji bidik, skor dan pemulihan koneksi pada satu HP. Uji memakai data sintetis.
 4. Admin buat ruang baru. Teman bisa memindai QR atau memilih **Masukkan kode ruang**. Saat ingin membandingkan Vercel dengan jalur lokal, pakai kode 16 karakter saja. QR dengan alamat lokal bisa memilih jalur Wi-Fi cepat. Periksa nama jalur di game.
@@ -47,7 +47,7 @@ Kunci grup, kode undangan ruang dan kata sandi Redis punya fungsi yang berbeda. 
 | Kunci ditolak | Ketik ulang PIJAR_KEY dengan huruf besar dan kecil yang sama. Pastikan semua HP memakai domain yang sama. |
 | Redis belum siap | Periksa alamat TCP rediss, dukungan Pub/Sub, kuota, sandi dan sertifikat. Jangan kirim URI ke teman. |
 | Beranda muncul tetapi tes tidak tersambung | Pastikan alamat produksi dapat diakses tanpa login, Fluid compute aktif, dan /api/ws mendukung upgrade. Jangan memakai alamat website APK. Periksa log Vercel tanpa membagikan rahasia. |
-| Gagal masuk ruang | Ulangi uji di HP teman. Pastikan semua memakai 13.1, server sama dan undangan baru. Jaga HP admin tetap aktif. |
+| Gagal masuk ruang | Ulangi uji di HP teman. Pastikan semua memakai 13.2, server sama dan undangan baru. Jaga HP admin tetap aktif. |
 
 ## Operasi dan privasi
 

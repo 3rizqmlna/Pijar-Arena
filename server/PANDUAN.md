@@ -1,6 +1,6 @@
-# Perantara pribadi Pijar Arena 13.1
+# Perantara pribadi Pijar Arena 13.2
 
-Paket ini opsional. Bagi pemain tanpa domain, gunakan **Online → Server → Otomatis**. Server ini belum dipasang ke internet. Kode hanya meneruskan paket terenkripsi antarklien Pijar Arena 13.1. HP admin tetap menjadi pengelola jam, skor, dan aturan ronde.
+Paket ini opsional. Bagi pemain tanpa domain, gunakan **Online → Server → Otomatis**. Server ini belum dipasang ke internet. Kode hanya meneruskan paket terenkripsi antarklien Pijar Arena 13.2. HP admin tetap menjadi pengelola jam, skor, dan aturan ronde.
 
 ## Cara pakai untuk pengelola
 

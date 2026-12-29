@@ -17,6 +17,8 @@ final class FieldLog {
             return decimal(sum/(double)count/scale)+" / "+decimal(max/(double)scale)+" "+unit+" (n="+count+")";
         }
     }
+    final FieldKit.Network link=new FieldKit.Network();
+    String route="";int players;
     private final Metric ping=new Metric(),gps=new Metric();
     private final long start;
     private long lastFix;
@@ -29,7 +31,7 @@ final class FieldLog {
         temperature(temp);
     }
     void temperature(int tenths){peak=Math.max(peak,tenths);}
-    void ping(int ms){if(ms>=0&&ms<=30000)ping.add(ms);}
+    void ping(int ms){if(ms>=0&&ms<=30000){ping.add(ms);link.add(ms);}}
     void accuracy(long fix,int tenths){
         if(fix<=lastFix||tenths<=0)return;
         lastFix=fix;
@@ -55,9 +57,9 @@ final class FieldLog {
     }
     String finish(long now,String mode,boolean host,int battery,int temp){
         temperature(temp);
-        return mode+" • "+(host?"Host":"Tamu")+" • "+Math.max(0,now-start)/1000+" dtk (termasuk jeda)"
+        return FieldKit.VERSION+" • "+route+" • "+players+" pemain • "+mode+" • "+(host?"Host":"Tamu")+" • "+Math.max(0,now-start)/1000+" dtk (termasuk jeda)"
             +"\n"+shootingSummary()
-            +"\nPing "+(host?"ke tamu":"ke host")+" rata-rata / maks  "+ping.summary(1,"ms")
+            +"\nPing "+(host?"tamu terlama per sampel":"ke host")+" rata-rata / maks  "+ping.summary(1,"ms")+"\n"+link.report()
             +"\nGalat GPS rata-rata / maks  "+gps.summary(10,"m")
             +"\nBaterai  "+percent(initial)+" → "+percent(battery)
             +" • Suhu baterai puncak  "+(peak<0?"—":decimal(peak/10.)+" °C");
