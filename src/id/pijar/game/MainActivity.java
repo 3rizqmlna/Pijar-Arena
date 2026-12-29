@@ -376,7 +376,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
     boolean winnerIsMe(){return winner==(Room.solo(mode)?id:Room.special(mode)?(roles>>id)&1:mySide());}
     String player(int k){return "P"+(k+1);}
     static final int AIM_NONE=0,AIM_WAIT=1,AIM_READY=2,AIM_FRIEND=3,AIM_SHIELD=4;
-    boolean cueBuzz=true;
+    boolean cueBuzz=true,aimShapes=false;
     int buzzTarget=-1;
     long nextAimBuzz,lastZoneBuzz=-10000;
     boolean wouldHit(int dest){
@@ -463,6 +463,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(name.equals("arrange")){
                 tuning=false;editHud=true;trigger=false;
             }
+            if(name.equals("aimShapes"))aimShapes=!aimShapes;
             if(name.equals("cueBuzz"))cueBuzz=!cueBuzz;
             if(name.equals("quiet"))quiet=!quiet;
             if(name.equals("pingGraph"))showPing=!showPing;
@@ -477,14 +478,15 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
             if(name.equals("model"))showWeapon=!showWeapon;
             if(name.matches("sight[0-3]"))sight=name.charAt(5)-48;
             if(name.equals("defaults")){
-                sight=0;buttonSize=brightness=100;opacity=10;showPing=cueBuzz=true;
+                sight=0;aimShapes=false;buttonSize=brightness=100;opacity=10;showPing=cueBuzz=true;
                 leftHand=false;showLabels=showWeapon=true;
             }
             if(name.equals("finishDisplay"))tuning=false;
             showGun();
             getPreferences(0).edit().putInt("light5",brightness).putInt("panel123",opacity).putBoolean("ping123",showPing)
                 .putInt("size8",buttonSize).putInt("sight8",sight).putBoolean("left8",leftHand)
-                .putBoolean("labels8",showLabels).putBoolean("model8",showWeapon).putBoolean("quiet10",quiet).putBoolean("cueBuzz",cueBuzz).apply();
+                .putBoolean("labels8",showLabels).putBoolean("model8",showWeapon).putBoolean("quiet10",quiet).putBoolean("cueBuzz",cueBuzz)
+                .putBoolean("aimShapes",aimShapes).apply();
         }
         overlay.clearTouch();overlay.invalidate();
     }
@@ -1186,6 +1188,7 @@ public final class MainActivity extends Activity implements CameraFeed.Listener 
         Relay.access=getPreferences(0).getString("access125","");
         if(Relay.configured()&&getPreferences(0).getBoolean("use125",false))serverPick=6;
         landscapeSensor=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+        aimShapes=getPreferences(0).getBoolean("aimShapes",false);
         cueBuzz=getPreferences(0).getBoolean("cueBuzz",true);
         quiet=getPreferences(0).getBoolean("quiet10",false);
         muted=getPreferences(0).getBoolean("silent",false);
